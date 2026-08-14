@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Acesso restrito</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   Design system: coral sobre creme
+   ============================================================ */
+:root{
+  --coral:        #D4572A;
+  --coral-escuro: #B8461F;
+  --creme:        #F5F3EF;
+  --branco:       #FFFFFF;
+  --grafite:      #1A1816;
+  --suave:        #6B645C;
+  --borda:        #DDD8D0;
+  --sucesso:      #2D7A4F;
+  --erro:         #C4453C;
+
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans:  'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --r-p:  12px;
+  --r-m:  16px;
+  --r-g:  24px;
+
+  --sombra-suave: 0 1px 2px rgba(26,24,22,.04), 0 4px 16px rgba(26,24,22,.06);
+  --sombra-forte: 0 8px 40px rgba(26,24,22,.10), 0 2px 8px rgba(26,24,22,.05);
+}
+
+*{ box-sizing: border-box; }
+
+body{
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--creme);
+  color: var(--grafite);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+/* Brilho quente e discreto atras do cartao */
+body::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(760px 460px at 50% -8%, rgba(212,87,42,.10), transparent 62%),
+    radial-gradient(520px 340px at 88% 108%, rgba(212,87,42,.06), transparent 60%);
+  pointer-events: none;
+}
+
+.cartao{
+  position: relative;
+  width: 100%;
+  max-width: 424px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-g);
+  box-shadow: var(--sombra-forte);
+  padding: 40px 36px 34px;
+}
+
+/* ---------- Cabecalho ---------- */
+.logo{
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  margin-bottom: 30px;
+}
+.logo .ponto{ color: var(--coral); }
+
+h1{
+  font-family: var(--serif);
+  font-size: 31px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.14;
+  margin: 0 0 9px;
+  text-wrap: balance;
+}
+.subtitulo{
+  margin: 0 0 27px;
+  color: var(--suave);
+  font-size: 15px;
+  font-weight: 300;
+}
+
+/* ---------- Faixas de aviso ---------- */
+.faixa{
+  border-radius: var(--r-p);
+  padding: 12px 15px;
+  font-size: 14px;
+  margin-bottom: 19px;
+  display: none;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.45;
+}
+.faixa.aparece{ display: flex; }
+.faixa-erro{
+  background: rgba(196,69,60,.08);
+  border: 1px solid rgba(196,69,60,.28);
+  color: var(--erro);
+}
+.faixa-ok{
+  background: rgba(45,122,79,.08);
+  border: 1px solid rgba(45,122,79,.28);
+  color: var(--sucesso);
+}
+.faixa svg{ width: 17px; height: 17px; flex: none; margin-top: 1px; }
+
+/* ---------- Formulario ---------- */
+.campo{ margin-bottom: 17px; }
+.campo label{
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 7px;
+  color: var(--grafite);
+}
+.campo input{
+  width: 100%;
+  height: 48px;
+  padding: 0 15px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--grafite);
+  background: var(--creme);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-p);
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.campo input::placeholder{ color: #A9A199; }
+.campo input:focus{
+  outline: none;
+  background: var(--branco);
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(212,87,42,.14);
+}
+
+.linha-esqueci{
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 21px;
+}
+.link{
+  background: none;
+  border: 0;
+  padding: 2px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--suave);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--borda);
+  border-radius: 5px;
+}
+.link:hover{ color: var(--coral); text-decoration-color: var(--coral); }
+
+.botao{
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: var(--r-p);
+  background: var(--coral);
+  color: var(--branco);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, transform .08s ease;
+}
+.botao:hover:not(:disabled){ background: var(--coral-escuro); }
+.botao:active:not(:disabled){ transform: translateY(1px); }
+.botao:disabled{ opacity: .62; cursor: progress; }
+
+.botao-secundario{
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  border: 1px solid var(--borda);
+  border-radius: var(--r-p);
+  background: transparent;
+  color: var(--suave);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.botao-secundario:hover{ border-color: var(--grafite); color: var(--grafite); }
+
+:where(input, button):focus-visible{
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.oculto{ display: none; }
+
+.rodape{
+  margin-top: 26px;
+  padding-top: 19px;
+  border-top: 1px solid var(--borda);
+  font-size: 12.5px;
+  color: var(--suave);
+  text-align: center;
+  font-weight: 300;
+}
+
+@media (max-width: 460px){
+  .cartao{ padding: 32px 24px 28px; border-radius: var(--r-m); }
+  h1{ font-size: 27px; }
+}
+</style>
+</head>
+<body>
+
+<main class="cartao">
+
+  <div class="logo">meu<span class="ponto">.</span>painel</div>
+
+  <!-- ============ Formulario de entrada ============ -->
+  <section id="bloco-login">
+    <h1>Acesso restrito</h1>
+    <p class="subtitulo">Faca login para ver os numeros do seu portfolio.</p>
+
+    <div class="faixa faixa-erro" id="erro-login" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+      <span id="erro-login-txt"></span>
+    </div>
+
+    <form id="form-login" novalidate>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Sua senha" required>
+      </div>
+
+      <div class="linha-esqueci">
+        <button type="button" class="link" id="ir-recuperar">Esqueci minha senha</button>
+      </div>
+
+      <button type="submit" class="botao" id="btn-entrar">Entrar</button>
+    </form>
+  </section>
+
+  <!-- ============ Recuperacao de senha ============ -->
+  <section id="bloco-recuperar" class="oculto">
+    <h1>Recuperar senha</h1>
+    <p class="subtitulo">Enviamos um link de redefinicao para o seu e-mail.</p>
+
+    <div class="faixa faixa-erro" id="erro-rec" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+      <span id="erro-rec-txt"></span>
+    </div>
+
+    <div class="faixa faixa-ok" id="ok-rec" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      <span id="ok-rec-txt"></span>
+    </div>
+
+    <form id="form-recuperar" novalidate>
+      <div class="campo">
+        <label for="email-rec">E-mail cadastrado</label>
+        <input type="email" id="email-rec" autocomplete="email" placeholder="voce@exemplo.com" required>
+      </div>
+
+      <button type="submit" class="botao" id="btn-recuperar">Enviar link de recuperacao</button>
+      <button type="button" class="botao-secundario" id="voltar-login">Voltar para o login</button>
+    </form>
+  </section>
+
+  <p class="rodape">Area privada. Somente pessoas autorizadas.</p>
+
+</main>
+
+<!-- Supabase primeiro, depois a nossa camada de autenticacao -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+
+<script>
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+
+/* Mostra ou esconde uma faixa de aviso */
+function faixa(elemento, textoElemento, mensagem) {
+  if (mensagem) {
+    textoElemento.textContent = mensagem;
+    elemento.classList.add('aparece');
+  } else {
+    elemento.classList.remove('aparece');
+  }
+}
+
+/* ============ Se ja estiver logado, vai direto ao painel ============ */
+(async function jaLogado() {
+  try {
+    const { data } = await window.sb.auth.getSession();
+    if (data && data.session) window.location.replace('painel.html');
+  } catch (e) {
+    /* Sem sessao ou sem rede: segue na tela de login normalmente. */
+  }
+})();
+
+/* ============ Entrar ============ */
+$('#form-login').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+
+  const botao = $('#btn-entrar');
+  faixa($('#erro-login'), $('#erro-login-txt'), null);
+
+  const email = $('#email').value.trim();
+  const senha = $('#senha').value;
+
+  if (!email || !senha) {
+    faixa($('#erro-login'), $('#erro-login-txt'), 'Preencha o e-mail e a senha.');
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = 'Entrando...';
+
+  try {
+    await window.Auth.login(email, senha);
+    window.location.replace('painel.html');
+  } catch (erro) {
+    faixa($('#erro-login'), $('#erro-login-txt'), erro.message);
+    botao.disabled = false;
+    botao.textContent = 'Entrar';
+    $('#senha').select();
+  }
+});
+
+/* ============ Alternar para recuperacao ============ */
+$('#ir-recuperar').addEventListener('click', () => {
+  $('#bloco-login').classList.add('oculto');
+  $('#bloco-recuperar').classList.remove('oculto');
+  faixa($('#erro-rec'), $('#erro-rec-txt'), null);
+  faixa($('#ok-rec'), $('#ok-rec-txt'), null);
+  $('#email-rec').value = $('#email').value.trim();
+  $('#email-rec').focus();
+});
+
+$('#voltar-login').addEventListener('click', () => {
+  $('#bloco-recuperar').classList.add('oculto');
+  $('#bloco-login').classList.remove('oculto');
+  $('#email').focus();
+});
+
+/* ============ Enviar link de recuperacao ============ */
+$('#form-recuperar').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+
+  const botao = $('#btn-recuperar');
+  faixa($('#erro-rec'), $('#erro-rec-txt'), null);
+  faixa($('#ok-rec'), $('#ok-rec-txt'), null);
+
+  const email = $('#email-rec').value.trim();
+  if (!email) {
+    faixa($('#erro-rec'), $('#erro-rec-txt'), 'Informe o e-mail cadastrado.');
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = 'Enviando...';
+
+  try {
+    await window.Auth.recuperarSenha(email);
+    faixa($('#ok-rec'), $('#ok-rec-txt'),
+      'Pronto. Se este e-mail estiver cadastrado, o link de redefinicao chega em instantes.');
+    $('#email-rec').value = '';
+  } catch (erro) {
+    faixa($('#erro-rec'), $('#erro-rec-txt'), erro.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Enviar link de recuperacao';
+  }
+});
+</script>
+
+</body>
+</html>

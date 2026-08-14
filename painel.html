@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Painel do portfolio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Supabase primeiro, depois a camada de autenticacao -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+
+<style>
+/* ============================================================
+   Design system: coral sobre creme
+   ============================================================ */
+:root{
+  --coral:        #D4572A;
+  --coral-escuro: #B8461F;
+  --creme:        #F5F3EF;
+  --branco:       #FFFFFF;
+  --grafite:      #1A1816;
+  --suave:        #6B645C;
+  --borda:        #DDD8D0;
+  --sucesso:      #2D7A4F;
+  --erro:         #C4453C;
+
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans:  'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --r-p:  12px;
+  --r-m:  16px;
+  --r-g:  24px;
+
+  --sombra-suave: 0 1px 2px rgba(26,24,22,.04), 0 4px 16px rgba(26,24,22,.06);
+  --sombra-forte: 0 8px 40px rgba(26,24,22,.10), 0 2px 8px rgba(26,24,22,.05);
+
+  --lateral: 268px;
+}
+
+*{ box-sizing: border-box; }
+
+/* Corpo comeca invisivel: so revelamos depois do guarda de sessao */
+body{
+  margin: 0;
+  visibility: hidden;
+  background: var(--creme);
+  color: var(--grafite);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+body.pronto{ visibility: visible; }
+
+button{ font: inherit; color: inherit; }
+
+:where(a, button, input):focus-visible{
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   Estrutura de duas colunas
+   ============================================================ */
+.tela{ display: flex; min-height: 100dvh; }
+
+/* ---------- Menu lateral ---------- */
+.lateral{
+  width: var(--lateral);
+  flex: none;
+  background: var(--branco);
+  border-right: 1px solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.marca{
+  padding: 26px 24px 22px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.marca .ponto{ color: var(--coral); }
+
+.abas{
+  padding: 6px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.aba{
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: var(--r-p);
+  background: transparent;
+  color: var(--suave);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.aba svg{ width: 18px; height: 18px; flex: none; }
+.aba:hover{ background: var(--creme); color: var(--grafite); }
+.aba.ativa{ background: var(--coral); color: var(--branco); }
+.aba.ativa:hover{ background: var(--coral-escuro); }
+
+.rodape-lateral{
+  padding: 18px 20px 22px;
+  border-top: 1px solid var(--borda);
+}
+.usuario{
+  font-size: 12.5px;
+  color: var(--suave);
+  word-break: break-all;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+.usuario b{
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #A9A199;
+  margin-bottom: 3px;
+}
+.btn-sair{
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--suave);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn-sair:hover{ border-color: var(--erro); color: var(--erro); }
+.btn-sair svg{ width: 15px; height: 15px; }
+
+/* ---------- Area de conteudo ---------- */
+.conteudo{ flex: 1; min-width: 0; padding: 30px 34px 56px; }
+
+.topo{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+h1{
+  font-family: var(--serif);
+  font-size: 31px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  margin: 0;
+  line-height: 1.15;
+}
+
+/* Filtro de periodo */
+.periodos{
+  display: flex;
+  gap: 4px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-p);
+  padding: 4px;
+}
+.periodo{
+  padding: 7px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--suave);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .14s ease, color .14s ease;
+}
+.periodo:hover{ background: var(--creme); color: var(--grafite); }
+.periodo.ativo{ background: var(--coral); color: var(--branco); }
+
+/* Botao de menu, so no celular */
+.btn-menu{
+  display: none;
+  width: 42px; height: 42px;
+  border: 1px solid var(--borda);
+  border-radius: var(--r-p);
+  background: var(--branco);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.btn-menu svg{ width: 20px; height: 20px; }
+
+.saudacao{
+  font-size: 15.5px;
+  color: var(--suave);
+  font-weight: 300;
+  margin: -12px 0 24px;
+}
+
+/* ============================================================
+   Cartoes
+   ============================================================ */
+.cartao{
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-g);
+  box-shadow: var(--sombra-suave);
+  padding: 24px 26px;
+}
+
+/* Fileira de numeros */
+.numeros{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.numero{
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-m);
+  box-shadow: var(--sombra-suave);
+  padding: 19px 20px;
+}
+.numero.destaque{
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--branco);
+}
+.numero-rot{
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--suave);
+  margin-bottom: 7px;
+  line-height: 1.3;
+}
+.numero.destaque .numero-rot{ color: rgba(255,255,255,.86); }
+.numero-val{
+  font-family: var(--serif);
+  font-size: 33px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cartao de destaque de contato */
+.contato-destaque{
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+.contato-icone{
+  width: 54px; height: 54px;
+  flex: none;
+  border-radius: var(--r-m);
+  background: rgba(212,87,42,.10);
+  color: var(--coral);
+  display: grid;
+  place-items: center;
+}
+.contato-icone svg{ width: 25px; height: 25px; }
+.contato-texto{ min-width: 0; }
+.contato-titulo{
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  margin-bottom: 2px;
+}
+.contato-nota{ font-size: 13px; color: var(--suave); font-weight: 300; line-height: 1.45; }
+.contato-valor{
+  margin-left: auto;
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  color: var(--coral);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Grafico de barras, feito so com divs
+   ============================================================ */
+.bloco-titulo{
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  margin: 0 0 4px;
+}
+.bloco-sub{
+  font-size: 13px;
+  color: var(--suave);
+  font-weight: 300;
+  margin: 0 0 22px;
+}
+
+.grafico{
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 190px;
+  padding-top: 10px;
+}
+.col{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  justify-content: flex-end;
+  position: relative;
+  cursor: default;
+}
+.barra{
+  width: 100%;
+  max-width: 46px;
+  min-height: 3px;
+  background: linear-gradient(180deg, var(--coral), #E07350);
+  border-radius: 7px 7px 4px 4px;
+  transition: background .14s ease;
+}
+.col:hover .barra{ background: var(--coral-escuro); }
+.col.vazia .barra{ background: var(--borda); }
+.col-rot{
+  font-size: 11px;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Balao de informacao no hover */
+.col-info{
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--grafite);
+  color: var(--branco);
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .14s ease;
+  z-index: 4;
+}
+.col:hover .col-info{ opacity: 1; }
+
+/* ============================================================
+   Aba Portfolio
+   ============================================================ */
+.blocos{ display: flex; flex-direction: column; gap: 18px; }
+
+/* Videos */
+.videos{ display: flex; flex-direction: column; gap: 14px; }
+.video{
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.video-capa{
+  width: 108px;
+  height: 61px;
+  flex: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--creme);
+  border: 1px solid var(--borda);
+  display: block;
+}
+.video-capa img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-corpo{ flex: 1; min-width: 0; }
+.video-nome{
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-trilho, .barra-trilho{
+  height: 7px;
+  background: var(--creme);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+}
+.video-fill, .barra-fill{
+  height: 100%;
+  background: var(--coral);
+  border-radius: 4px;
+}
+.video-qtd{
+  flex: none;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--coral);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Barras horizontais dos botoes */
+.barras{ display: flex; flex-direction: column; gap: 15px; }
+.barra-item{ display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; }
+.barra-nome{ font-size: 14px; font-weight: 500; }
+.barra-qtd{
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--coral);
+  font-variant-numeric: tabular-nums;
+}
+.barra-trilho{ grid-column: 1 / -1; }
+
+/* Cliques de contato */
+.contatos{ display: grid; grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); gap: 12px; }
+.contato-item{
+  background: var(--creme);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-m);
+  padding: 15px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.contato-canal{ font-size: 13.5px; font-weight: 500; }
+.contato-num{
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  color: var(--coral);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Mensagens */
+.leads{ display: flex; flex-direction: column; gap: 12px; }
+.lead{
+  border: 1px solid var(--borda);
+  border-radius: var(--r-m);
+  background: var(--creme);
+  overflow: hidden;
+}
+.lead-topo{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.lead-topo:hover{ background: rgba(212,87,42,.04); }
+.selo{
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  flex: none;
+}
+.selo-contact{ background: rgba(212,87,42,.12); color: var(--coral); }
+.selo-popup{ background: rgba(45,122,79,.12); color: var(--sucesso); }
+.lead-id{ flex: 1; min-width: 0; }
+.lead-nome{ font-size: 14.5px; font-weight: 600; }
+.lead-email{
+  font-size: 12.5px;
+  color: var(--suave);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lead-data{
+  font-size: 12.5px;
+  color: var(--suave);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.lead-seta{
+  width: 16px; height: 16px;
+  flex: none;
+  color: var(--suave);
+  transition: transform .18s ease;
+}
+.lead.aberto .lead-seta{ transform: rotate(180deg); }
+
+.lead-corpo{ display: none; padding: 2px 17px 17px; }
+.lead.aberto .lead-corpo{ display: block; }
+.lead-campos{
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 16px;
+  font-size: 13.5px;
+  padding: 14px 0;
+  border-top: 1px solid var(--borda);
+}
+.lead-campos dt{ color: var(--suave); }
+.lead-campos dd{ margin: 0; word-break: break-word; }
+.lead-msg{
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-p);
+  padding: 13px 15px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin-bottom: 14px;
+}
+.lead-acoes{ display: flex; gap: 9px; flex-wrap: wrap; }
+.acao{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--borda);
+  background: var(--branco);
+  color: var(--grafite);
+}
+.acao:hover{ border-color: var(--coral); color: var(--coral); }
+.acao svg{ width: 15px; height: 15px; }
+.acao-zap{ background: var(--sucesso); border-color: var(--sucesso); color: var(--branco); }
+.acao-zap:hover{ background: #256540; border-color: #256540; color: var(--branco); }
+
+/* ============================================================
+   Estados: vazio, carregando, erro
+   ============================================================ */
+.vazio{
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--suave);
+  font-size: 14px;
+  font-weight: 300;
+}
+.carregando{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 60px 20px;
+  color: var(--suave);
+  font-size: 14.5px;
+}
+.giro{
+  width: 19px; height: 19px;
+  border: 2px solid var(--borda);
+  border-top-color: var(--coral);
+  border-radius: 50%;
+  animation: girar .8s linear infinite;
+}
+@keyframes girar{ to{ transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .giro{ animation-duration: 2.4s; } }
+
+.erro-caixa{
+  background: rgba(196,69,60,.07);
+  border: 1px solid rgba(196,69,60,.28);
+  color: var(--erro);
+  border-radius: var(--r-m);
+  padding: 17px 19px;
+  font-size: 14px;
+  margin-bottom: 18px;
+  display: none;
+}
+.erro-caixa.aparece{ display: block; }
+.erro-caixa b{ display: block; margin-bottom: 4px; font-weight: 600; }
+
+.escondido{ display: none; }
+
+/* ============================================================
+   Responsivo
+   ============================================================ */
+@media (max-width: 1080px){
+  .numeros{ grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 860px){
+  .lateral{
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 30;
+    transform: translateX(-100%);
+    transition: transform .22s ease;
+    box-shadow: var(--sombra-forte);
+  }
+  .lateral.aberta{ transform: translateX(0); }
+  .btn-menu{ display: flex; }
+  .conteudo{ padding: 20px 18px 48px; }
+  h1{ font-size: 25px; }
+  .numeros{ grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .cartao{ padding: 20px 18px; border-radius: var(--r-m); }
+  .contato-destaque{ flex-wrap: wrap; gap: 14px; }
+  .contato-valor{ font-size: 33px; }
+  .video-capa{ width: 84px; height: 47px; }
+  .grafico{ height: 150px; gap: 4px; }
+  .col-rot{ font-size: 9.5px; }
+  .lead-email, .lead-data{ display: none; }
+}
+
+@media (max-width: 460px){
+  .numeros{ grid-template-columns: 1fr 1fr; }
+  .periodos{ width: 100%; justify-content: space-between; }
+  .periodo{ flex: 1; padding: 7px 6px; }
+}
+
+/* Fundo escuro atras da gaveta no celular */
+.veu{
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,24,22,.42);
+  z-index: 20;
+}
+.veu.aparece{ display: block; }
+@media (min-width: 861px){ .veu{ display: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="veu" id="veu"></div>
+
+<div class="tela">
+
+  <!-- ================= MENU LATERAL ================= -->
+  <aside class="lateral" id="lateral">
+    <div class="marca">meu<span class="ponto">.</span>painel</div>
+
+    <nav class="abas">
+      <button class="aba ativa" data-tab="principal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M9 22V12h6v10"></path></svg>
+        Menu Principal
+      </button>
+      <button class="aba" data-tab="portfolio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-5 3 3 5-7"></path></svg>
+        Portfolio
+      </button>
+    </nav>
+
+    <div class="rodape-lateral">
+      <div class="usuario"><b>Conectado como</b><span id="email-usuario">carregando...</span></div>
+      <button class="btn-sair" id="btn-sair">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5M21 12H9"></path></svg>
+        Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= CONTEUDO ================= -->
+  <main class="conteudo">
+
+    <div class="topo">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="btn-menu" id="btn-menu" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <h1 id="titulo">Menu Principal</h1>
+      </div>
+
+      <div class="periodos" id="periodos">
+        <button class="periodo ativo" data-dias="0">Tudo</button>
+        <button class="periodo" data-dias="7">7d</button>
+        <button class="periodo" data-dias="30">30d</button>
+        <button class="periodo" data-dias="90">90d</button>
+      </div>
+    </div>
+
+    <div class="erro-caixa" id="erro-caixa" role="alert"></div>
+
+    <div class="carregando" id="carregando">
+      <div class="giro"></div>
+      Carregando os numeros...
+    </div>
+
+    <!-- ---------- Aba 1: Menu Principal ---------- -->
+    <section id="painel-principal" class="escondido">
+      <p class="saudacao">Ola! Aqui estao os numeros do seu portfolio.</p>
+
+      <div class="numeros" id="numeros"></div>
+
+      <div class="cartao contato-destaque">
+        <div class="contato-icone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"></path></svg>
+        </div>
+        <div class="contato-texto">
+          <div class="contato-titulo">Clicaram para entrar em contato</div>
+          <p class="contato-nota">Soma dos cliques em WhatsApp, e-mail, Instagram e no botao de enviar o formulario.</p>
+        </div>
+        <div class="contato-valor" id="valor-contato">0</div>
+      </div>
+
+      <div class="cartao">
+        <h2 class="bloco-titulo">Visitas por dia</h2>
+        <p class="bloco-sub">Ultimos 14 dias. Passe o mouse numa barra para ver a data e a contagem.</p>
+        <div id="grafico"></div>
+      </div>
+    </section>
+
+    <!-- ---------- Aba 2: Portfolio ---------- -->
+    <section id="painel-portfolio" class="escondido">
+      <div class="blocos">
+
+        <div class="cartao">
+          <h2 class="bloco-titulo">Videos mais vistos</h2>
+          <p class="bloco-sub">Ordenados do mais visto para o menos visto.</p>
+          <div id="lista-videos"></div>
+        </div>
+
+        <div class="cartao">
+          <h2 class="bloco-titulo">Botoes mais clicados</h2>
+          <p class="bloco-sub">Todos os cliques registrados, agrupados por botao.</p>
+          <div id="lista-botoes"></div>
+        </div>
+
+        <div class="cartao">
+          <h2 class="bloco-titulo">Cliques para contato</h2>
+          <p class="bloco-sub">Por qual canal as pessoas mais tentam falar com voce.</p>
+          <div id="lista-contatos"></div>
+        </div>
+
+        <div class="cartao">
+          <h2 class="bloco-titulo">Mensagens recebidas</h2>
+          <p class="bloco-sub">Mais recentes primeiro. Clique numa mensagem para ver os detalhes.</p>
+          <div id="lista-leads"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const $  = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+/* Cache: as tabelas sao lidas UMA vez e ficam em memoria.
+   Trocar de periodo ou de aba apenas refiltra e redesenha. */
+const cache = { eventos: [], leads: [] };
+let diasAtivos = 0;   /* 0 significa "Tudo" */
+
+/* ============================================================
+   Utilidades
+   ============================================================ */
+
+function escapar(texto) {
+  return String(texto == null ? '' : texto)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function dataCurta(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+
+function dataHora(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/* Transforma nomes tecnicos em algo legivel:
+   "contact_whatsapp" vira "Contact whatsapp" */
+function legivel(nome) {
+  const limpo = String(nome || '').replace(/[_-]+/g, ' ').trim();
+  if (!limpo) return 'Sem nome';
+  return limpo.charAt(0).toUpperCase() + limpo.slice(1);
+}
+
+/* metadata pode chegar como objeto ou como texto JSON */
+function lerMetadata(valor) {
+  if (!valor) return {};
+  if (typeof valor === 'object') return valor;
+  try { return JSON.parse(valor) || {}; } catch (e) { return {}; }
+}
+
+function vazio(mensagem) {
+  return '<p class="vazio">' + escapar(mensagem) + '</p>';
+}
+
+/* ============================================================
+   Leitura paginada do Supabase
+
+   O Supabase devolve no maximo 1000 linhas por consulta e ignora
+   um limite maior sem avisar. Por isso buscamos em blocos de 1000
+   ate receber um bloco menor que o tamanho do bloco.
+   ============================================================ */
+async function buscarTudo(tabela) {
+  const TAM = 1000;
+  let todos = [];
+  let inicio = 0;
+
+  /* Trava de seguranca: evita laco infinito se algo sair do esperado */
+  for (let volta = 0; volta < 500; volta++) {
+    const { data, error } = await window.sb
+      .from(tabela)
+      .select('*')
+      .order('created_at', { ascending: false })
+      .range(inicio, inicio + TAM - 1);
+
+    if (error) throw new Error('Falha ao ler ' + tabela + ': ' + error.message);
+
+    const bloco = data || [];
+    todos = todos.concat(bloco);
+
+    if (bloco.length < TAM) break;   /* ultimo bloco: acabou */
+    inicio += TAM;
+  }
+
+  return todos;
+}
+
+/* ============================================================
+   Filtro por periodo
+   ============================================================ */
+function filtrarPeriodo(linhas, dias) {
+  if (!dias) return linhas;
+  const corte = Date.now() - dias * 24 * 60 * 60 * 1000;
+  return linhas.filter((l) => {
+    const t = new Date(l.created_at).getTime();
+    return !isNaN(t) && t >= corte;
+  });
+}
+
+/* ============================================================
+   Aba 1: Menu Principal
+   ============================================================ */
+function desenharPrincipal(eventos, leads) {
+
+  const visitas   = eventos.filter((e) => e.event_type === 'page_view');
+  const cliques   = eventos.filter((e) => e.event_type === 'button_click');
+  const videos    = eventos.filter((e) => e.event_type === 'video_view');
+
+  /* Visitantes unicos: quantos session_id diferentes ha entre as visitas */
+  const sessoes = new Set();
+  visitas.forEach((v) => { if (v.session_id) sessoes.add(v.session_id); });
+
+  const fichas = [
+    { rot: 'Visitas',           val: visitas.length,  destaque: true },
+    { rot: 'Visitantes unicos', val: sessoes.size,    destaque: false },
+    { rot: 'Cliques em botoes', val: cliques.length,  destaque: false },
+    { rot: 'Videos vistos',     val: videos.length,   destaque: false },
+    { rot: 'Mensagens',         val: leads.length,    destaque: false }
+  ];
+
+  $('#numeros').innerHTML = fichas.map((f) =>
+    '<div class="numero' + (f.destaque ? ' destaque' : '') + '">' +
+      '<div class="numero-rot">' + escapar(f.rot) + '</div>' +
+      '<div class="numero-val">' + f.val.toLocaleString('pt-BR') + '</div>' +
+    '</div>'
+  ).join('');
+
+  /* Cliques que sinalizam intencao de contato */
+  const contatos = cliques.filter((c) => String(c.event_name || '').startsWith('contact_'));
+  $('#valor-contato').textContent = contatos.length.toLocaleString('pt-BR');
+
+  desenharGrafico(visitas);
+}
+
+/* Grafico de barras dos ultimos 14 dias, feito com divs */
+function desenharGrafico(visitas) {
+  const DIAS = 14;
+
+  /* Conta as visitas por dia, usando a data local no formato AAAA-MM-DD */
+  const porDia = new Map();
+  visitas.forEach((v) => {
+    const d = new Date(v.created_at);
+    if (isNaN(d)) return;
+    const chave = d.getFullYear() + '-' +
+                  String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                  String(d.getDate()).padStart(2, '0');
+    porDia.set(chave, (porDia.get(chave) || 0) + 1);
+  });
+
+  /* Monta os 14 dias, do mais antigo para o mais recente */
+  const colunas = [];
+  const hoje = new Date();
+  for (let i = DIAS - 1; i >= 0; i--) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - i);
+    const chave = d.getFullYear() + '-' +
+                  String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                  String(d.getDate()).padStart(2, '0');
+    colunas.push({
+      qtd: porDia.get(chave) || 0,
+      rot: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'),
+      completa: d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })
+    });
+  }
+
+  const maior = Math.max(1, ...colunas.map((c) => c.qtd));
+  const temAlgo = colunas.some((c) => c.qtd > 0);
+
+  if (!temAlgo) {
+    $('#grafico').innerHTML = vazio('Nenhuma visita registrada ainda.');
+    return;
+  }
+
+  $('#grafico').innerHTML = '<div class="grafico">' + colunas.map((c) => {
+    const altura = c.qtd === 0 ? 3 : Math.max(6, Math.round((c.qtd / maior) * 100));
+    const plural = c.qtd === 1 ? 'visita' : 'visitas';
+    return '<div class="col' + (c.qtd === 0 ? ' vazia' : '') + '">' +
+             '<div class="col-info">' + escapar(c.completa) + ': ' + c.qtd + ' ' + plural + '</div>' +
+             '<div class="barra" style="height:' + altura + '%"></div>' +
+             '<div class="col-rot">' + escapar(c.rot) + '</div>' +
+           '</div>';
+  }).join('') + '</div>';
+}
+
+/* ============================================================
+   Aba 2: Portfolio
+   ============================================================ */
+function desenharPortfolio(eventos, leads) {
+  desenharVideos(eventos);
+  desenharBotoes(eventos);
+  desenharContatos(eventos);
+  desenharLeads(leads);
+}
+
+/* 1. Videos mais vistos */
+function desenharVideos(eventos) {
+  const vistas = eventos.filter((e) => e.event_type === 'video_view');
+
+  if (!vistas.length) {
+    $('#lista-videos').innerHTML = vazio('Nenhum video assistido ainda.');
+    return;
+  }
+
+  /* Agrupa por event_name, que e o id do video no YouTube */
+  const mapa = new Map();
+  vistas.forEach((v) => {
+    const id = String(v.event_name || '').trim();
+    if (!id) return;
+    const meta = lerMetadata(v.metadata);
+    if (!mapa.has(id)) mapa.set(id, { id: id, qtd: 0, titulo: '' });
+    const item = mapa.get(id);
+    item.qtd += 1;
+    if (!item.titulo && meta.title) item.titulo = meta.title;
+  });
+
+  const lista = Array.from(mapa.values()).sort((a, b) => b.qtd - a.qtd);
+  if (!lista.length) {
+    $('#lista-videos').innerHTML = vazio('Nenhum video assistido ainda.');
+    return;
+  }
+
+  const maior = lista[0].qtd;
+
+  $('#lista-videos').innerHTML = '<div class="videos">' + lista.map((v) => {
+    const capa = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/mqdefault.jpg';
+    const link = 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id);
+    const largura = Math.max(4, Math.round((v.qtd / maior) * 100));
+    return '<div class="video">' +
+             '<a class="video-capa" href="' + link + '" target="_blank" rel="noopener noreferrer">' +
+               '<img src="' + capa + '" alt="" loading="lazy">' +
+             '</a>' +
+             '<div class="video-corpo">' +
+               '<div class="video-nome" title="' + escapar(v.titulo || v.id) + '">' + escapar(v.titulo || v.id) + '</div>' +
+               '<div class="video-trilho"><div class="video-fill" style="width:' + largura + '%"></div></div>' +
+             '</div>' +
+             '<div class="video-qtd">' + v.qtd + '</div>' +
+           '</div>';
+  }).join('') + '</div>';
+}
+
+/* 2. Botoes mais clicados */
+function desenharBotoes(eventos) {
+  const cliques = eventos.filter((e) => e.event_type === 'button_click');
+
+  if (!cliques.length) {
+    $('#lista-botoes').innerHTML = vazio('Nenhum clique em botao ainda.');
+    return;
+  }
+
+  const mapa = new Map();
+  cliques.forEach((c) => {
+    const nome = String(c.event_name || 'sem_nome');
+    mapa.set(nome, (mapa.get(nome) || 0) + 1);
+  });
+
+  const lista = Array.from(mapa.entries())
+    .map(([nome, qtd]) => ({ nome: nome, qtd: qtd }))
+    .sort((a, b) => b.qtd - a.qtd);
+
+  const maior = lista[0].qtd;
+
+  $('#lista-botoes').innerHTML = '<div class="barras">' + lista.map((b) => {
+    const largura = Math.max(4, Math.round((b.qtd / maior) * 100));
+    return '<div class="barra-item">' +
+             '<span class="barra-nome">' + escapar(legivel(b.nome)) + '</span>' +
+             '<span class="barra-qtd">' + b.qtd + '</span>' +
+             '<div class="barra-trilho"><div class="barra-fill" style="width:' + largura + '%"></div></div>' +
+           '</div>';
+  }).join('') + '</div>';
+}
+
+/* 3. Cliques para contato */
+function desenharContatos(eventos) {
+  const contatos = eventos.filter((e) =>
+    e.event_type === 'button_click' && String(e.event_name || '').startsWith('contact_'));
+
+  if (!contatos.length) {
+    $('#lista-contatos').innerHTML = vazio('Ninguem clicou para entrar em contato ainda.');
+    return;
+  }
+
+  const mapa = new Map();
+  contatos.forEach((c) => {
+    const nome = String(c.event_name || '');
+    mapa.set(nome, (mapa.get(nome) || 0) + 1);
+  });
+
+  const lista = Array.from(mapa.entries())
+    .map(([nome, qtd]) => ({ nome: nome, qtd: qtd }))
+    .sort((a, b) => b.qtd - a.qtd);
+
+  $('#lista-contatos').innerHTML = '<div class="contatos">' + lista.map((c) => {
+    /* Tira o prefixo contact_ para mostrar so o canal */
+    const canal = legivel(c.nome.replace(/^contact_/, ''));
+    return '<div class="contato-item">' +
+             '<span class="contato-canal">' + escapar(canal) + '</span>' +
+             '<span class="contato-num">' + c.qtd + '</span>' +
+           '</div>';
+  }).join('') + '</div>';
+}
+
+/* 4. Mensagens recebidas */
+function desenharLeads(leads) {
+  if (!leads.length) {
+    $('#lista-leads').innerHTML = vazio('Nenhuma mensagem por enquanto.');
+    return;
+  }
+
+  /* Mais recentes primeiro */
+  const ordenados = leads.slice().sort((a, b) =>
+    new Date(b.created_at) - new Date(a.created_at));
+
+  $('#lista-leads').innerHTML = '<div class="leads">' + ordenados.map((l, i) => {
+    const origem = String(l.source || '').toLowerCase() === 'popup' ? 'popup' : 'contact';
+    const nome   = l.name || 'Sem nome';
+    const email  = l.email || '';
+
+    /* Botao de WhatsApp so aparece se houver telefone com digitos */
+    const digitos = String(l.phone || '').replace(/\D/g, '');
+    const zap = digitos
+      ? '<a class="acao acao-zap" href="https://wa.me/' + digitos + '" target="_blank" rel="noopener noreferrer">' +
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2z"></path><path d="M16.9 14.4c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1-1.5-.6-2.6-1.8-3.3-3.1-.1-.3 0-.4.1-.6l.6-.7c.1-.2.1-.3 0-.5l-.8-2c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.1-.5 3.4.9 2 2.5 3.7 4.6 4.6 1.4.6 2.4.6 3.2.2.5-.2 1.1-.7 1.2-1.2.1-.4.1-.7 0-.8z"></path></svg>' +
+          'WhatsApp</a>'
+      : '';
+
+    const mailto = email
+      ? '<a class="acao" href="mailto:' + encodeURIComponent(email) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>' +
+          'Responder por e-mail</a>'
+      : '';
+
+    return '<div class="lead" data-lead="' + i + '">' +
+             '<button class="lead-topo" type="button">' +
+               '<span class="selo selo-' + origem + '">' + escapar(origem) + '</span>' +
+               '<span class="lead-id">' +
+                 '<span class="lead-nome">' + escapar(nome) + '</span>' +
+                 '<span class="lead-email">' + escapar(email) + '</span>' +
+               '</span>' +
+               '<span class="lead-data">' + escapar(dataCurta(l.created_at)) + '</span>' +
+               '<svg class="lead-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>' +
+             '</button>' +
+             '<div class="lead-corpo">' +
+               '<dl class="lead-campos">' +
+                 '<dt>Recebida em</dt><dd>' + escapar(dataHora(l.created_at)) + '</dd>' +
+                 '<dt>E-mail</dt><dd>' + escapar(email || 'nao informado') + '</dd>' +
+                 '<dt>Telefone</dt><dd>' + escapar(l.phone || 'nao informado') + '</dd>' +
+                 '<dt>Marca</dt><dd>' + escapar(l.brand || 'nao informada') + '</dd>' +
+                 '<dt>Orcamento</dt><dd>' + escapar(l.budget || 'nao informado') + '</dd>' +
+               '</dl>' +
+               (l.message ? '<div class="lead-msg">' + escapar(l.message) + '</div>' : '') +
+               '<div class="lead-acoes">' + mailto + zap + '</div>' +
+             '</div>' +
+           '</div>';
+  }).join('') + '</div>';
+
+  /* Expandir e recolher cada mensagem */
+  $$('#lista-leads .lead-topo').forEach((botao) => {
+    botao.addEventListener('click', () => botao.parentElement.classList.toggle('aberto'));
+  });
+}
+
+/* ============================================================
+   Redesenho geral: refiltra o cache e atualiza as duas abas
+   ============================================================ */
+function redesenhar() {
+  const eventos = filtrarPeriodo(cache.eventos, diasAtivos);
+  const leads   = filtrarPeriodo(cache.leads,   diasAtivos);
+
+  desenharPrincipal(eventos, leads);
+  desenharPortfolio(eventos, leads);
+}
+
+/* ============================================================
+   Navegacao entre abas
+   ============================================================ */
+const TITULOS = { principal: 'Menu Principal', portfolio: 'Portfolio' };
+
+$$('.aba').forEach((botao) => {
+  botao.addEventListener('click', () => {
+    const alvo = botao.dataset.tab;
+
+    $$('.aba').forEach((b) => b.classList.toggle('ativa', b === botao));
+    $('#painel-principal').classList.toggle('escondido', alvo !== 'principal');
+    $('#painel-portfolio').classList.toggle('escondido', alvo !== 'portfolio');
+    $('#titulo').textContent = TITULOS[alvo] || '';
+
+    fecharGaveta();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ============================================================
+   Filtro de periodo
+   ============================================================ */
+$$('.periodo').forEach((botao) => {
+  botao.addEventListener('click', () => {
+    $$('.periodo').forEach((b) => b.classList.toggle('ativo', b === botao));
+    diasAtivos = parseInt(botao.dataset.dias, 10) || 0;
+    redesenhar();   /* so refiltra o cache, nao busca de novo */
+  });
+});
+
+/* ============================================================
+   Gaveta do celular
+   ============================================================ */
+function abrirGaveta() {
+  $('#lateral').classList.add('aberta');
+  $('#veu').classList.add('aparece');
+}
+function fecharGaveta() {
+  $('#lateral').classList.remove('aberta');
+  $('#veu').classList.remove('aparece');
+}
+$('#btn-menu').addEventListener('click', abrirGaveta);
+$('#veu').addEventListener('click', fecharGaveta);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharGaveta(); });
+
+/* ============================================================
+   Sair
+   ============================================================ */
+$('#btn-sair').addEventListener('click', () => window.Auth.logout());
+
+/* ============================================================
+   Partida: guarda de sessao, depois carrega os dados
+   ============================================================ */
+(async function iniciar() {
+
+  /* Guarda: sem sessao, o proprio checkAuth redireciona para o login */
+  const usuario = await window.Auth.checkAuth();
+  if (!usuario) return;
+
+  /* Sessao confirmada: agora sim pode aparecer */
+  document.body.classList.add('pronto');
+  $('#email-usuario').textContent = usuario.email || 'usuario';
+
+  try {
+    /* As duas tabelas em paralelo, cada uma com paginacao propria */
+    const [eventos, leads] = await Promise.all([
+      buscarTudo('portfolio_events'),
+      buscarTudo('portfolio_leads')
+    ]);
+
+    cache.eventos = eventos;
+    cache.leads   = leads;
+
+    $('#carregando').classList.add('escondido');
+    $('#painel-principal').classList.remove('escondido');
+
+    redesenhar();
+
+  } catch (erro) {
+    console.error(erro);
+    $('#carregando').classList.add('escondido');
+
+    const caixa = $('#erro-caixa');
+    caixa.innerHTML = '<b>Nao foi possivel carregar os dados.</b>' +
+      escapar(erro.message || 'Erro desconhecido.') +
+      ' Confira se as tabelas existem e se a permissao de leitura para usuario logado esta ativa no Supabase.';
+    caixa.classList.add('aparece');
+
+    /* Mesmo com erro, a tela abre com os blocos vazios em vez de ficar em branco */
+    $('#painel-principal').classList.remove('escondido');
+    redesenhar();
+  }
+
+})();
+</script>
+
+</body>
+</html>

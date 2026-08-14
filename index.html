@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Assistente de atendimento do Departamento Pessoal para 500 colaboradores.">
+<meta name="color-scheme" content="light dark">
+<title>Balcão do DP</title>
+
+<style>
+/* ---------- Tokens: prata escovada + índigo ---------- */
+:root{
+  --bg:            #F5F6FA;
+  --bg-metal-a:    #FCFCFE;
+  --bg-metal-b:    #EDEFF6;
+  --surface:       #FFFFFF;
+  --surface-2:     #F8F9FC;
+  --surface-3:     #EFF1F7;
+  --border:        #DDE1EB;
+  --border-forte:  #C7CDDC;
+
+  --ink:           #191C26;
+  --ink-2:         #4C5468;
+  --ink-3:         #79819A;
+
+  --indigo:        #373C96;
+  --indigo-vivo:   #4A50BE;
+  --indigo-claro:  #5F64D8;
+  --indigo-tenue:  #ECEDFB;
+  --indigo-borda:  #C9CBF2;
+  --sobre-indigo:  #FFFFFF;
+
+  --ok:            #1C6E52;
+  --ok-tenue:      #E4F2EC;
+  --alerta:        #8A5A00;
+  --alerta-tenue:  #FAF0DC;
+  --critico:       #A4241D;
+  --critico-tenue: #FAE7E5;
+
+  /* Verde WhatsApp — escurecido para o texto branco passar em contraste */
+  --zap-bg:        #0E7A46;
+  --zap-bg-hover:  #0A6238;
+  --zap-fg:        #FFFFFF;
+
+  --sombra-1: 0 1px 2px rgba(25,28,38,.06), 0 1px 1px rgba(25,28,38,.04);
+  --sombra-2: 0 6px 20px rgba(25,28,38,.08), 0 1px 3px rgba(25,28,38,.05);
+
+  --display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:            #10121A;
+    --bg-metal-a:    #1C1F2B;
+    --bg-metal-b:    #161923;
+    --surface:       #191C26;
+    --surface-2:     #1F2330;
+    --surface-3:     #262B3A;
+    --border:        #2E3446;
+    --border-forte:  #3D4459;
+
+    --ink:           #E9EBF3;
+    --ink-2:         #A8B0C4;
+    --ink-3:         #7C8499;
+
+    --indigo:        #9095F5;
+    --indigo-vivo:   #7C82EC;
+    --indigo-claro:  #A5A9FA;
+    --indigo-tenue:  #22253E;
+    --indigo-borda:  #3A3F66;
+    --sobre-indigo:  #10121A;
+
+    --ok:            #6FD3AC;
+    --ok-tenue:      #16302A;
+    --alerta:        #E3B15A;
+    --alerta-tenue:  #332A16;
+    --critico:       #F0918A;
+    --critico-tenue: #351E1C;
+
+    /* No escuro, o verde vivo da marca com texto escuro por cima */
+    --zap-bg:        #25D366;
+    --zap-bg-hover:  #3BE07A;
+    --zap-fg:        #08170E;
+
+    --sombra-1: 0 1px 2px rgba(0,0,0,.4);
+    --sombra-2: 0 8px 24px rgba(0,0,0,.45);
+  }
+}
+
+:root[data-theme="dark"]{
+  --bg:            #10121A;
+  --bg-metal-a:    #1C1F2B;
+  --bg-metal-b:    #161923;
+  --surface:       #191C26;
+  --surface-2:     #1F2330;
+  --surface-3:     #262B3A;
+  --border:        #2E3446;
+  --border-forte:  #3D4459;
+
+  --ink:           #E9EBF3;
+  --ink-2:         #A8B0C4;
+  --ink-3:         #7C8499;
+
+  --indigo:        #9095F5;
+  --indigo-vivo:   #7C82EC;
+  --indigo-claro:  #A5A9FA;
+  --indigo-tenue:  #22253E;
+  --indigo-borda:  #3A3F66;
+  --sobre-indigo:  #10121A;
+
+  --ok:            #6FD3AC;
+  --ok-tenue:      #16302A;
+  --alerta:        #E3B15A;
+  --alerta-tenue:  #332A16;
+  --critico:       #F0918A;
+  --critico-tenue: #351E1C;
+
+  --zap-bg:        #25D366;
+  --zap-bg-hover:  #3BE07A;
+  --zap-fg:        #08170E;
+
+  --sombra-1: 0 1px 2px rgba(0,0,0,.4);
+  --sombra-2: 0 8px 24px rgba(0,0,0,.45);
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea{ font: inherit; color: inherit; }
+
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline: 2px solid var(--indigo-vivo);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ---------- Shell ---------- */
+.app{
+  display: grid;
+  grid-template-columns: 288px minmax(0,1fr) 316px;
+  grid-template-rows: auto minmax(0,1fr);
+  grid-template-areas:
+    "topo  topo   topo"
+    "rail  conversa painel";
+  height: 100dvh;
+  min-height: 560px;
+}
+
+/* ---------- Topo: faixa de metal escovado ---------- */
+.topo{
+  grid-area: topo;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 20px;
+  height: 62px;
+  background: linear-gradient(180deg, var(--bg-metal-a), var(--bg-metal-b));
+  border-bottom: 1px solid var(--border-forte);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+  position: relative;
+  z-index: 3;
+}
+:root[data-theme="dark"] .topo,
+:root:not([data-theme="light"]) .topo{ box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]) .topo{ box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+}
+
+.marca{ display:flex; align-items:center; gap:11px; min-width:0; }
+.selo{
+  width: 34px; height: 34px; flex:none;
+  border-radius: 9px;
+  display:grid; place-items:center;
+  background: linear-gradient(160deg, var(--indigo-vivo), var(--indigo));
+  color: #fff;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  box-shadow: var(--sombra-1), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.marca-txt{ display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+.marca-nome{
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+}
+.marca-sub{
+  font-size: 11px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+
+.busca{ flex:1; max-width: 440px; position: relative; }
+.busca input{
+  width:100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-forte);
+  background: var(--surface);
+  color: var(--ink);
+}
+.busca input::placeholder{ color: var(--ink-3); }
+.busca svg{
+  position:absolute; left:11px; top:50%; transform: translateY(-50%);
+  width:15px; height:15px; color: var(--ink-3); pointer-events:none;
+}
+
+.topo-dir{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+.plantao{
+  display:flex; align-items:center; gap:7px;
+  font-size: 12.5px; color: var(--ink-2);
+  padding: 5px 11px 5px 9px;
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pulso{
+  width:7px; height:7px; border-radius:50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+}
+.btn-tema{
+  width:34px; height:34px; flex:none;
+  display:grid; place-items:center;
+  background: var(--surface);
+  border:1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.btn-tema:hover{ border-color: var(--border-forte); color: var(--ink); }
+.btn-tema svg{ width:16px; height:16px; }
+
+/* ---------- Colunas laterais ---------- */
+.rail, .painel{
+  overflow-y: auto;
+  background: var(--surface);
+  display:flex; flex-direction:column;
+}
+.rail{ grid-area: rail; border-right: 1px solid var(--border); }
+.painel{ grid-area: painel; border-left: 1px solid var(--border); }
+
+.bloco{ padding: 16px 16px 18px; border-bottom: 1px solid var(--border); }
+.bloco:last-child{ border-bottom: 0; }
+
+.rotulo{
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink-3);
+  margin: 0 0 11px;
+}
+
+/* Cartão do colaborador */
+.crachá{
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 12px;
+  display:flex; flex-direction:column; gap:11px;
+}
+.crachá-topo{ display:flex; gap:11px; align-items:center; }
+.avatar{
+  width:40px; height:40px; flex:none;
+  border-radius: 50%;
+  display:grid; place-items:center;
+  background: var(--indigo-tenue);
+  color: var(--indigo);
+  border: 1px solid var(--indigo-borda);
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: .02em;
+}
+.crachá-id{ min-width:0; }
+.crachá-nome{ font-weight: 620; font-size: 14.5px; letter-spacing:-.005em; }
+.crachá-meta{
+  font-size: 12px; color: var(--ink-3);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+select.troca{
+  width:100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-forte);
+  background: var(--surface);
+}
+.saldos{ display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.saldo{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 9px;
+}
+.saldo-rot{ font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-3); }
+.saldo-val{
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--indigo);
+  margin-top: 2px;
+}
+
+/* Lista de assuntos */
+.categoria{ margin-bottom: 14px; }
+.categoria:last-child{ margin-bottom:0; }
+.categoria h4{
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--ink-3);
+}
+.assuntos{ display:flex; flex-direction:column; gap:2px; }
+.assunto{
+  text-align:left;
+  width:100%;
+  padding: 7px 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  cursor: pointer;
+  display:flex; align-items:center; gap:8px;
+  transition: background .12s ease, color .12s ease;
+}
+.assunto::before{
+  content:"";
+  width: 3px; height: 14px; flex:none;
+  border-radius: 2px;
+  background: var(--border-forte);
+  transition: background .12s ease, height .12s ease;
+}
+.assunto:hover{ background: var(--surface-3); color: var(--ink); }
+.assunto:hover::before{ background: var(--indigo-vivo); height:18px; }
+
+/* ---------- Conversa ---------- */
+.conversa{
+  grid-area: conversa;
+  display:flex; flex-direction:column;
+  min-width:0;
+  background: var(--bg);
+}
+.fluxo{
+  flex:1;
+  overflow-y:auto;
+  padding: 24px 28px 8px;
+  display:flex; flex-direction:column; gap: 18px;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce){ .fluxo{ scroll-behavior:auto; } }
+
+.msg{ display:flex; gap:12px; max-width: 760px; }
+.msg-bot{ align-self:flex-start; }
+.msg-eu{ align-self:flex-end; flex-direction: row-reverse; }
+
+.msg-avatar{
+  width:30px; height:30px; flex:none;
+  border-radius: 8px;
+  display:grid; place-items:center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing:.02em;
+  margin-top: 2px;
+}
+.msg-bot .msg-avatar{
+  background: linear-gradient(160deg, var(--indigo-vivo), var(--indigo));
+  color:#fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+.msg-eu .msg-avatar{
+  background: var(--surface-3);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+
+.balao{
+  border-radius: var(--r-lg);
+  padding: 13px 16px;
+  box-shadow: var(--sombra-1);
+  min-width:0;
+}
+.msg-bot .balao{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--indigo-vivo);
+  border-top-left-radius: 4px;
+}
+.msg-eu .balao{
+  background: var(--indigo-tenue);
+  border: 1px solid var(--indigo-borda);
+  border-top-right-radius: 4px;
+}
+
+.balao p{ margin: 0 0 9px; }
+.balao > :last-child{ margin-bottom: 0; }
+.balao h5{
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.balao ul{ margin: 0 0 10px; padding-left: 0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+.balao ul li{ position:relative; padding-left: 16px; }
+.balao ul li::before{
+  content:"";
+  position:absolute; left:2px; top:.62em;
+  width:5px; height:5px; border-radius:50%;
+  background: var(--indigo-vivo);
+}
+.balao strong{ font-weight: 620; color: var(--ink); }
+.balao code{
+  font-family: var(--mono);
+  font-size: 12.5px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota{
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  display:flex; gap:8px; align-items:flex-start;
+  background: var(--alerta-tenue);
+  color: var(--alerta);
+  border: 1px solid color-mix(in srgb, var(--alerta) 26%, transparent);
+}
+.nota b{ font-weight: 650; }
+
+.prazo{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--indigo);
+  background: var(--indigo-tenue);
+  border: 1px solid var(--indigo-borda);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-bottom: 10px;
+}
+
+.acoes{ display:flex; flex-wrap:wrap; gap:8px; margin-top: 12px; }
+.acao{
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--indigo-borda);
+  background: var(--surface);
+  color: var(--indigo);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.acao:hover{ background: var(--indigo-tenue); border-color: var(--indigo-vivo); }
+.acao-forte{
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: var(--sobre-indigo);
+}
+.acao-forte:hover{ background: var(--indigo-vivo); border-color: var(--indigo-vivo); }
+
+/* Comprovante de protocolo */
+.protocolo{
+  margin-top: 12px;
+  border: 1px dashed var(--indigo-borda);
+  background: var(--indigo-tenue);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+.protocolo-num{
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--indigo);
+  font-variant-numeric: tabular-nums;
+}
+.protocolo-linhas{
+  margin-top: 8px;
+  display:grid; grid-template-columns: auto 1fr; gap: 4px 14px;
+  font-size: 13px;
+}
+.protocolo-linhas dt{ color: var(--ink-3); }
+.protocolo-linhas dd{ margin:0; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Digitando */
+.digitando{ display:flex; gap:4px; padding: 4px 2px; }
+.digitando i{
+  width:6px; height:6px; border-radius:50%;
+  background: var(--indigo-vivo);
+  opacity:.35;
+  animation: pisca 1.2s infinite ease-in-out;
+}
+.digitando i:nth-child(2){ animation-delay:.18s; }
+.digitando i:nth-child(3){ animation-delay:.36s; }
+@keyframes pisca{ 0%,60%,100%{ opacity:.25; transform: translateY(0); } 30%{ opacity:1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce){ .digitando i{ animation:none; opacity:.6; } }
+
+/* Sugestões acima do campo */
+.sugestoes{
+  display:flex; gap:8px; flex-wrap:wrap;
+  padding: 8px 28px 0;
+}
+.sug{
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-forte);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  cursor:pointer;
+}
+.sug:hover{ border-color: var(--indigo-vivo); color: var(--indigo); }
+
+/* Campo */
+.compositor{
+  padding: 14px 28px 20px;
+  display:flex; flex-direction:column; gap:7px;
+}
+.campo{
+  display:flex; align-items:flex-end; gap:10px;
+  background: var(--surface);
+  border: 1px solid var(--border-forte);
+  border-radius: var(--r-lg);
+  padding: 8px 8px 8px 16px;
+  box-shadow: var(--sombra-1);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.campo:focus-within{
+  border-color: var(--indigo-vivo);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--indigo-vivo) 16%, transparent);
+}
+.campo textarea{
+  flex:1;
+  border:0; background:transparent; resize:none;
+  min-height: 24px; max-height: 132px;
+  padding: 5px 0;
+  line-height: 1.5;
+}
+.campo textarea:focus{ outline:none; }
+.campo textarea::placeholder{ color: var(--ink-3); }
+.enviar{
+  width: 36px; height: 36px; flex:none;
+  border-radius: 9px;
+  border: 0;
+  background: var(--indigo);
+  color: var(--sobre-indigo);
+  cursor: pointer;
+  display:grid; place-items:center;
+}
+.enviar:hover{ background: var(--indigo-vivo); }
+.enviar:disabled{ background: var(--border-forte); color: var(--ink-3); cursor: not-allowed; }
+.enviar svg{ width:17px; height:17px; }
+.rodape-campo{
+  font-size: 11.5px;
+  color: var(--ink-3);
+  text-align:center;
+}
+
+/* ---------- Painel direito ---------- */
+.indicadores{ display:grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.ind{
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 11px;
+}
+.ind-val{
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.ind-rot{ font-size: 11px; color: var(--ink-3); margin-top: 2px; line-height:1.3; }
+.ind-delta{ font-size: 11px; font-weight:600; margin-top: 4px; }
+.d-ok{ color: var(--ok); }
+.d-alerta{ color: var(--alerta); }
+
+.barras{ display:flex; flex-direction:column; gap: 9px; }
+.barra-item{ display:grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items:center; }
+.barra-nome{ font-size: 13px; color: var(--ink-2); }
+.barra-qtd{
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 12.5px; color: var(--ink-3);
+}
+.barra-trilho{
+  grid-column: 1 / -1;
+  height: 5px;
+  background: var(--surface-3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.barra-fill{
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--indigo), var(--indigo-claro));
+}
+
+.chamados{ display:flex; flex-direction:column; gap: 8px; }
+.vazio{
+  font-size: 13px;
+  color: var(--ink-3);
+  border: 1px dashed var(--border-forte);
+  border-radius: var(--r-md);
+  padding: 14px 12px;
+  text-align:center;
+}
+.chamado{
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  padding: 10px 11px;
+  display:flex; flex-direction:column; gap:5px;
+  position: relative;
+  overflow: hidden;
+}
+.chamado::before{
+  content:"";
+  position:absolute; left:0; top:0; bottom:0; width:3px;
+  background: var(--indigo-vivo);
+}
+.chamado-topo{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.chamado-num{
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--indigo);
+  font-variant-numeric: tabular-nums;
+}
+.pill{
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.p-aberto{ background: var(--indigo-tenue); color: var(--indigo); border:1px solid var(--indigo-borda); }
+.chamado-tit{ font-size: 13.5px; font-weight: 550; }
+.chamado-sla{ font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.contato{ font-size: 13px; color: var(--ink-2); display:flex; flex-direction:column; gap:7px; }
+.contato-linha{ display:flex; gap:8px; align-items:baseline; }
+.contato-linha b{ color: var(--ink); font-weight:600; min-width: 62px; }
+.contato-linha span{ font-variant-numeric: tabular-nums; }
+
+/* ---------- Contato direto com a analista ---------- */
+.zap-bloco{ display:flex; flex-direction:column; gap:9px; }
+.zap-quem{ display:flex; align-items:center; gap:10px; }
+.zap-avatar{
+  width:34px; height:34px; flex:none;
+  border-radius:50%;
+  display:grid; place-items:center;
+  background: var(--surface-3);
+  border:1px solid var(--border);
+  color: var(--ink-2);
+  font-size:12px; font-weight:650;
+}
+.zap-id{ min-width:0; line-height:1.25; }
+.zap-nome{ font-size:13.5px; font-weight:600; }
+.zap-cargo{ font-size:11.5px; color:var(--ink-3); }
+.zap-btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--zap-bg);
+  background: var(--zap-bg);
+  color: var(--zap-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+.zap-btn:hover{ background: var(--zap-bg-hover); border-color: var(--zap-bg-hover); }
+.zap-btn:focus-visible{ outline-color: var(--zap-bg); }
+.zap-btn svg{ width:17px; height:17px; flex:none; }
+.zap-obs{ font-size:11.5px; color: var(--ink-3); text-align:center; }
+
+/* Ação de WhatsApp dentro da conversa — mesmo verde do botão da lateral */
+a.acao{
+  text-decoration:none;
+  display:inline-flex; align-items:center; gap:7px;
+  border-color: var(--zap-bg);
+  background: var(--zap-bg);
+  color: var(--zap-fg);
+  font-weight: 600;
+}
+a.acao:hover{ background: var(--zap-bg-hover); border-color: var(--zap-bg-hover); }
+a.acao:focus-visible{ outline-color: var(--zap-bg); }
+a.acao svg{ width:15px; height:15px; flex:none; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1180px){
+  .app{
+    grid-template-columns: 264px minmax(0,1fr);
+    grid-template-areas:
+      "topo topo"
+      "rail conversa";
+  }
+  .painel{ display:none; }
+}
+@media (max-width: 860px){
+  .app{
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto minmax(0,1fr);
+    grid-template-areas:
+      "topo"
+      "rail"
+      "conversa";
+    height: auto;
+    min-height: 100dvh;
+  }
+  .rail{ border-right:0; border-bottom:1px solid var(--border); }
+  .rail .bloco-assuntos{ display:none; }
+  .busca{ display:none; }
+  .fluxo{ padding: 18px 16px 8px; }
+  .sugestoes{ padding: 8px 16px 0; }
+  .compositor{ padding: 12px 16px 18px; }
+  .marca-sub{ display:none; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+
+  <!-- ================= TOPO ================= -->
+  <header class="topo">
+    <div class="marca">
+      <div class="selo">DP</div>
+      <div class="marca-txt">
+        <span class="marca-nome">Balcão do DP</span>
+        <span class="marca-sub">Departamento Pessoal &middot; 500 colaboradores</span>
+      </div>
+    </div>
+
+    <div class="busca">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="busca" type="search" placeholder="Buscar assunto: férias, holerite, atestado&hellip;" aria-label="Buscar assunto">
+    </div>
+
+    <div class="topo-dir">
+      <div class="plantao"><span class="pulso"></span> Plantão do DP online &middot; 08h&ndash;18h</div>
+      <button class="btn-tema" id="btn-tema" type="button" aria-label="Alternar tema claro e escuro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= TRILHA ESQUERDA ================= -->
+  <aside class="rail">
+    <div class="bloco">
+      <p class="rotulo">Atendendo</p>
+      <div class="crachá">
+        <div class="crachá-topo">
+          <div class="avatar" id="avatar">AR</div>
+          <div class="crachá-id">
+            <div class="crachá-nome" id="colab-nome">Ana Ribeiro</div>
+            <div class="crachá-meta" id="colab-meta">Mat. 10428 &middot; Financeiro</div>
+          </div>
+        </div>
+        <select class="troca" id="troca-colab" aria-label="Trocar colaborador em atendimento"></select>
+        <div class="saldos">
+          <div class="saldo">
+            <div class="saldo-rot">Férias</div>
+            <div class="saldo-val" id="s-ferias">18 dias</div>
+          </div>
+          <div class="saldo">
+            <div class="saldo-rot">Banco de horas</div>
+            <div class="saldo-val" id="s-banco">+6h20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <p class="rotulo">Analista responsável</p>
+      <div class="zap-bloco">
+        <div class="zap-quem">
+          <div class="zap-avatar" id="zap-avatar">CD</div>
+          <div class="zap-id">
+            <div class="zap-nome" id="zap-nome">Camila Duarte</div>
+            <div class="zap-cargo" id="zap-cargo">Analista de DP &middot; ramal 4120</div>
+          </div>
+        </div>
+        <a class="zap-btn" id="zap-btn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.25-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.69 8.23-8.23 8.23z"></path><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35z"></path></svg>
+          Falar no WhatsApp
+        </a>
+        <p class="zap-obs" id="zap-obs">Resposta em horário comercial &middot; 08h&ndash;18h</p>
+      </div>
+    </div>
+
+    <div class="bloco bloco-assuntos" id="bloco-assuntos">
+      <p class="rotulo">Assuntos atendidos</p>
+      <div id="lista-assuntos"></div>
+    </div>
+  </aside>
+
+  <!-- ================= CONVERSA ================= -->
+  <main class="conversa">
+    <div class="fluxo" id="fluxo" role="log" aria-live="polite" aria-label="Conversa com o Balcão do DP"></div>
+
+    <div class="sugestoes" id="sugestoes"></div>
+
+    <form class="compositor" id="form">
+      <div class="campo">
+        <textarea id="entrada" rows="1" placeholder="Descreva sua dúvida ou solicitação para o DP&hellip;" aria-label="Sua mensagem"></textarea>
+        <button class="enviar" id="enviar" type="submit" aria-label="Enviar mensagem" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M12 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+      <p class="rodape-campo">Enter envia &middot; Shift + Enter quebra linha. Solicitações que exigem análise geram protocolo com prazo de resposta.</p>
+    </form>
+  </main>
+
+  <!-- ================= PAINEL DIREITO ================= -->
+  <aside class="painel">
+    <div class="bloco">
+      <p class="rotulo">Painel do DP &middot; hoje</p>
+      <div class="indicadores">
+        <div class="ind">
+          <div class="ind-val">500</div>
+          <div class="ind-rot">Colaboradores ativos</div>
+          <div class="ind-delta d-ok">+7 no mês</div>
+        </div>
+        <div class="ind">
+          <div class="ind-val" id="ind-chamados">34</div>
+          <div class="ind-rot">Chamados abertos</div>
+          <div class="ind-delta d-alerta">6 fora do SLA</div>
+        </div>
+        <div class="ind">
+          <div class="ind-val">71%</div>
+          <div class="ind-rot">Resolvidos no autoatendimento</div>
+          <div class="ind-delta d-ok">+9 p.p.</div>
+        </div>
+        <div class="ind">
+          <div class="ind-val">1,4d</div>
+          <div class="ind-rot">Tempo médio de resposta</div>
+          <div class="ind-delta d-ok">meta 2d</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <p class="rotulo">Assuntos mais procurados</p>
+      <div class="barras" id="barras"></div>
+    </div>
+
+    <div class="bloco">
+      <p class="rotulo">Protocolos desta sessão</p>
+      <div class="chamados" id="chamados">
+        <div class="vazio">Nenhum protocolo aberto. Solicitações registradas aqui aparecem com número e prazo.</div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <p class="rotulo">Atendimento humano</p>
+      <div class="contato">
+        <div class="contato-linha"><b>Presencial</b> <span>Bloco B, 2º andar &middot; 09h&ndash;17h</span></div>
+        <div class="contato-linha"><b>WhatsApp</b> <span id="zap-numero">(47) 99999-9999</span></div>
+        <div class="contato-linha"><b>Ramal</b> <span>4120 / 4121</span></div>
+        <div class="contato-linha"><b>E-mail</b> <span>dp@empresa.com.br</span></div>
+        <div class="contato-linha"><b>Urgência</b> <span>Afastamento e óbito: ramal 4199</span></div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+"use strict";
+
+/* ============ Colaboradores em atendimento ============ */
+const COLABS = [
+  { id:"10428", nome:"Ana Ribeiro",     area:"Financeiro", admissao:"12/03/2021", ferias:"18 dias", banco:"+6h20",  gestor:"Marcelo Faria" },
+  { id:"10877", nome:"Carlos Menezes",  area:"Logística",  admissao:"04/08/2023", ferias:"30 dias", banco:"−2h15", gestor:"Rita Camargo" },
+  { id:"11203", nome:"Juliana Prado",   area:"Comercial",  admissao:"19/01/2019", ferias:"7 dias",  banco:"+14h00", gestor:"Eduardo Lima" },
+  { id:"11640", nome:"Tiago Nascimento",area:"Operações",  admissao:"02/05/2024", ferias:"0 dias",  banco:"+3h40",  gestor:"Rita Camargo" }
+];
+let atual = COLABS[0];
+
+/* ============================================================
+   ANALISTA DE PLANTÃO — TROQUE PELOS DADOS REAIS
+   telefone: só dígitos, com 55 (país) + DDD. Sem espaço, traço ou parêntese.
+   Ex.: (47) 98765-4321  ->  "5547987654321"
+   ============================================================ */
+const ANALISTA = {
+  nome:     "Camila Duarte",
+  cargo:    "Analista de DP",
+  ramal:    "4120",
+  telefone: "5547999999999",          /* <-- número de exemplo */
+  exibicao: "(47) 99999-9999",
+  horario:  "Resposta em horário comercial · 08h–18h"
+};
+
+/* Último assunto tratado na conversa, usado para pré-preencher a mensagem */
+let ultimoAssunto = null;
+
+function linkWhatsApp(assunto){
+  const partes = [
+    `Olá, ${ANALISTA.nome.split(" ")[0]}. Aqui é ${atual.nome}, matrícula ${atual.id} (${atual.area}).`
+  ];
+  if(assunto) partes.push(`Minha dúvida é sobre: ${assunto}.`);
+  else partes.push("Preciso de ajuda com um assunto do Departamento Pessoal.");
+  partes.push("Vim pelo Balcão do DP.");
+  return `https://wa.me/${ANALISTA.telefone}?text=${encodeURIComponent(partes.join(" "))}`;
+}
+
+const ICONE_ZAP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.17 8.17 0 0 1-1.25-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.69 8.23-8.23 8.23z"></path><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35z"></path></svg>';
+
+/* ============ Base de conhecimento do DP ============ */
+const BASE = [
+  {
+    id:"ferias", cat:"Férias e afastamentos", titulo:"Férias",
+    termos:["ferias","férias","descanso","abono","pecuniario","pecuniário","vender ferias","gozo","recesso"],
+    prazo:"Solicitar com 30 dias de antecedência",
+    corpo: c => `
+      <h5>Férias</h5>
+      <p>Seu saldo atual é de <strong>${c.ferias}</strong> de férias adquiridas.</p>
+      <ul>
+        <li>O pedido precisa entrar com <strong>30 dias de antecedência</strong> e ter o aceite do gestor (${c.gestor}).</li>
+        <li>Pode ser dividido em até <strong>3 períodos</strong>, sendo um deles de no mínimo 14 dias corridos e os demais de 5 dias ou mais.</li>
+        <li>O <strong>abono pecuniário</strong> (venda de até 1/3, ou 10 dias) deve ser pedido junto com a solicitação, não depois.</li>
+        <li>O pagamento das férias mais o terço constitucional cai <strong>até 2 dias antes</strong> do início do período.</li>
+      </ul>
+      <p>Não é permitido iniciar férias <strong>2 dias antes</strong> de feriado ou de repouso semanal remunerado.</p>`,
+    acoes:[ {rot:"Abrir solicitação de férias", tipo:"protocolo", assunto:"Solicitação de férias", sla:3},
+            {rot:"Consultar período aquisitivo", tipo:"seguir", destino:"periodo-aquisitivo"} ]
+  },
+  {
+    id:"periodo-aquisitivo", cat:null, titulo:"Período aquisitivo",
+    termos:["periodo aquisitivo","período aquisitivo","aquisitivo","concessivo","quando posso tirar ferias"],
+    corpo: c => `
+      <h5>Período aquisitivo e concessivo</h5>
+      <p>Admissão em <strong>${c.admissao}</strong>. A cada 12 meses trabalhados você adquire 30 dias de férias, e a empresa tem os 12 meses seguintes para conceder.</p>
+      <ul>
+        <li>Faltas injustificadas reduzem o direito: acima de 5 faltas o saldo cai para 24 dias; acima de 14, para 18; acima de 23, para 12; acima de 32, não há direito.</li>
+        <li>Se o período concessivo vencer sem que as férias sejam concedidas, a empresa paga o período <strong>em dobro</strong>.</li>
+      </ul>`,
+    acoes:[ {rot:"Ver saldo detalhado por período", tipo:"protocolo", assunto:"Extrato de períodos aquisitivos", sla:2} ]
+  },
+  {
+    id:"holerite", cat:"Folha e pagamentos", titulo:"Holerite e contracheque",
+    termos:["holerite","contracheque","demonstrativo","recibo de pagamento","salario","salário","pagamento","2 via","segunda via"],
+    prazo:"Disponível até o 5º dia útil",
+    corpo: () => `
+      <h5>Holerite</h5>
+      <ul>
+        <li>Fica disponível no portal do colaborador <strong>até o 5º dia útil</strong> de cada mês, junto com o crédito em conta.</li>
+        <li>O adiantamento quinzenal (40% do salário base) é creditado no <strong>dia 20</strong>.</li>
+        <li>A 2ª via de meses anteriores fica no portal por <strong>5 anos</strong>; períodos mais antigos vêm por solicitação.</li>
+      </ul>
+      <p>Divergência de valor deve ser apontada em até <strong>30 dias</strong> do crédito para correção na folha seguinte.</p>`,
+    acoes:[ {rot:"Contestar valor da folha", tipo:"protocolo", assunto:"Divergência em folha de pagamento", sla:2},
+            {rot:"Pedir 2ª via de período antigo", tipo:"protocolo", assunto:"2ª via de holerite (arquivo)", sla:5} ]
+  },
+  {
+    id:"decimo", cat:"Folha e pagamentos", titulo:"13º salário",
+    termos:["13","decimo","décimo","13o","gratificacao natalina","natalina"],
+    prazo:"1ª parcela até 30/11 · 2ª até 20/12",
+    corpo: () => `
+      <h5>13º salário</h5>
+      <ul>
+        <li><strong>1ª parcela</strong> — 50% do salário, sem descontos, paga até <strong>30 de novembro</strong>.</li>
+        <li><strong>2ª parcela</strong> — paga até <strong>20 de dezembro</strong>, com desconto de INSS e IRRF sobre o total.</li>
+        <li>Quem tem menos de 12 meses de casa recebe proporcional: 1/12 por mês com <strong>15 dias ou mais</strong> trabalhados.</li>
+      </ul>
+      <p>É possível pedir a 1ª parcela junto com as férias, desde que solicitado até <strong>31 de janeiro</strong> do mesmo ano.</p>`,
+    acoes:[ {rot:"Antecipar 1ª parcela nas férias", tipo:"protocolo", assunto:"Antecipação do 13º nas férias", sla:3} ]
+  },
+  {
+    id:"irrf", cat:"Folha e pagamentos", titulo:"Informe de rendimentos",
+    termos:["informe","rendimentos","imposto de renda","irrf","ir","declaracao","declaração","dirf"],
+    prazo:"Até o último dia útil de fevereiro",
+    corpo: () => `
+      <h5>Informe de rendimentos</h5>
+      <ul>
+        <li>Disponibilizado no portal <strong>até o último dia útil de fevereiro</strong>, cobrindo o ano-calendário anterior.</li>
+        <li>Traz rendimentos tributáveis, INSS retido, IRRF retido, plano de saúde e dependentes declarados.</li>
+        <li>Para incluir dependente no cálculo do IRRF na folha, entregue CPF e documento de vínculo — a alteração vale a partir da competência seguinte.</li>
+      </ul>`,
+    acoes:[ {rot:"Incluir dependente para IRRF", tipo:"protocolo", assunto:"Inclusão de dependente para IRRF", sla:3} ]
+  },
+  {
+    id:"fgts", cat:"Folha e pagamentos", titulo:"FGTS",
+    termos:["fgts","fundo de garantia","saque aniversario","saque-aniversário","extrato fgts","deposito"],
+    corpo: () => `
+      <h5>FGTS</h5>
+      <ul>
+        <li>Depósito de <strong>8% da remuneração</strong> feito pela empresa até o dia <strong>20</strong> de cada mês.</li>
+        <li>O extrato é consultado direto no aplicativo FGTS ou no site da Caixa — o DP não intermedia consultas de saldo.</li>
+        <li>A adesão ao <strong>saque-aniversário</strong> é feita por você na Caixa; ela impede o saque integral em caso de demissão sem justa causa.</li>
+      </ul>
+      <p>Se um depósito não aparecer no extrato, abra protocolo com o mês em questão para conferência da guia.</p>`,
+    acoes:[ {rot:"Reportar depósito ausente", tipo:"protocolo", assunto:"Conferência de depósito de FGTS", sla:5} ]
+  },
+  {
+    id:"ponto", cat:"Jornada e ponto", titulo:"Registro de ponto",
+    termos:["ponto","marcacao","marcação","batida","registro","esqueci de bater","ajuste de ponto","espelho"],
+    prazo:"Ajustes até o dia 20 da competência",
+    corpo: () => `
+      <h5>Registro de ponto</h5>
+      <ul>
+        <li>Quatro marcações diárias: entrada, saída e retorno do intervalo, e saída.</li>
+        <li>Tolerância de <strong>5 minutos por marcação</strong>, limitada a 10 minutos no dia — dentro disso não gera hora extra nem desconto.</li>
+        <li>Correções de marcação vão ao gestor pelo próprio sistema de ponto e precisam de aprovação <strong>até o dia 20</strong>, quando a folha fecha.</li>
+        <li>O espelho de ponto do mês fechado fica no portal junto do holerite.</li>
+      </ul>`,
+    acoes:[ {rot:"Justificar marcação perdida", tipo:"protocolo", assunto:"Ajuste de marcação de ponto", sla:2} ]
+  },
+  {
+    id:"banco", cat:"Jornada e ponto", titulo:"Banco de horas",
+    termos:["banco de horas","hora extra","extras","compensacao","compensação","saldo de horas","sobreaviso"],
+    corpo: c => `
+      <h5>Banco de horas</h5>
+      <p>Seu saldo hoje é de <strong>${c.banco}</strong>.</p>
+      <ul>
+        <li>Limite de <strong>2 horas extras por dia</strong>; o excedente vira crédito no banco.</li>
+        <li>A compensação deve acontecer em até <strong>6 meses</strong>, combinada com o gestor.</li>
+        <li>Saldo positivo não compensado no fechamento semestral é pago como hora extra com adicional de <strong>50%</strong> (100% em domingos e feriados).</li>
+        <li>Saldo negativo ao fim do período é absorvido pela empresa, salvo acordo individual em contrário.</li>
+      </ul>`,
+    acoes:[ {rot:"Agendar compensação de horas", tipo:"protocolo", assunto:"Agendamento de compensação de banco de horas", sla:3} ]
+  },
+  {
+    id:"atestado", cat:"Férias e afastamentos", titulo:"Atestado médico",
+    termos:["atestado","medico","médico","doente","afastamento","inss","auxilio doenca","auxílio-doença","consulta","licenca medica"],
+    prazo:"Entregar em até 48h",
+    corpo: () => `
+      <h5>Atestado médico</h5>
+      <ul>
+        <li>Entregue em até <strong>48 horas</strong> do início do afastamento, pelo portal ou no balcão do DP.</li>
+        <li>O documento precisa ter <strong>CID, data, período de afastamento, assinatura e CRM</strong> legíveis.</li>
+        <li>Afastamento de <strong>até 15 dias</strong> é pago pela empresa. A partir do 16º dia, o benefício passa ao INSS e o DP abre o requerimento.</li>
+        <li>Atestado de acompanhamento é aceito para filho de até 6 anos, cônjuge e pais, limitado a 2 dias por ocorrência.</li>
+      </ul>
+      <div class="nota"><span>⚠</span><span><b>Atestados somados</b> que ultrapassem 15 dias em 60 dias pela mesma doença também vão para o INSS. Avise o DP quando for o caso.</span></div>`,
+    acoes:[ {rot:"Enviar atestado", tipo:"protocolo", assunto:"Entrega de atestado médico", sla:1},
+            {rot:"Abrir afastamento pelo INSS", tipo:"protocolo", assunto:"Requerimento de afastamento INSS", sla:2} ]
+  },
+  {
+    id:"faltas", cat:"Jornada e ponto", titulo:"Faltas e abonos legais",
+    termos:["falta","faltar","abono","atraso","casamento","gala","nojo","falecimento","obito","óbito","doacao de sangue","doação","alistamento","vestibular","justificada"],
+    corpo: () => `
+      <h5>Faltas justificadas por lei</h5>
+      <ul>
+        <li><strong>Casamento</strong> — 3 dias consecutivos.</li>
+        <li><strong>Falecimento</strong> de cônjuge, ascendente, descendente, irmão ou dependente — 2 dias.</li>
+        <li><strong>Nascimento de filho</strong> — 5 dias de licença-paternidade, ampliados para 20 pelo Programa Empresa Cidadã.</li>
+        <li><strong>Doação de sangue</strong> — 1 dia por ano, com comprovante.</li>
+        <li><strong>Alistamento eleitoral</strong> — 2 dias; <strong>júri e serviço militar</strong> — pelo período convocado.</li>
+        <li><strong>Acompanhamento de consulta</strong> de gestante ou de filho até 6 anos — 1 dia por ano.</li>
+      </ul>
+      <p>Falta sem justificativa desconta o dia e o <strong>descanso semanal remunerado</strong> da semana, e reduz o saldo de férias.</p>`,
+    acoes:[ {rot:"Justificar falta", tipo:"protocolo", assunto:"Justificativa de falta", sla:2} ]
+  },
+  {
+    id:"maternidade", cat:"Férias e afastamentos", titulo:"Licença-maternidade e paternidade",
+    termos:["maternidade","paternidade","gestante","gravida","grávida","licenca","nascimento","adocao","adoção","amamentacao","salario maternidade"],
+    prazo:"Comunicar até 30 dias antes",
+    corpo: () => `
+      <h5>Licenças por nascimento e adoção</h5>
+      <ul>
+        <li><strong>Licença-maternidade</strong> — 120 dias, prorrogáveis por mais 60 pelo Programa Empresa Cidadã. A prorrogação precisa ser pedida <strong>até 30 dias após o parto</strong>.</li>
+        <li><strong>Licença-paternidade</strong> — 5 dias, ampliados para 20 pelo mesmo programa, com pedido em até 2 dias úteis do nascimento.</li>
+        <li><strong>Adoção</strong> — mesmos prazos, contados da data do termo de guarda.</li>
+        <li><strong>Estabilidade</strong> — da confirmação da gravidez até 5 meses após o parto.</li>
+        <li>Dois intervalos de 30 minutos por dia para amamentação até o bebê completar 6 meses.</li>
+      </ul>`,
+    acoes:[ {rot:"Comunicar gestação ao DP", tipo:"protocolo", assunto:"Comunicação de gestação e licença", sla:2},
+            {rot:"Aderir ao Empresa Cidadã", tipo:"protocolo", assunto:"Adesão ao Programa Empresa Cidadã", sla:3} ]
+  },
+  {
+    id:"vr", cat:"Benefícios", titulo:"Vale-refeição e alimentação",
+    termos:["vr","va","vale refeicao","vale-refeição","vale alimentacao","alimentação","cartao","cartão","recarga","refeicao"],
+    prazo:"Recarga todo dia 25",
+    corpo: () => `
+      <h5>Vale-refeição e vale-alimentação</h5>
+      <ul>
+        <li>Recarga no <strong>dia 25</strong>, referente ao mês seguinte, com desconto de <strong>1% do salário base</strong> em folha.</li>
+        <li>VR de R$ 39,00 por dia útil trabalhado; VA de R$ 480,00 fixos no mês.</li>
+        <li>Faltas injustificadas e férias reduzem os dias de VR na recarga seguinte.</li>
+        <li>Perda, roubo ou bloqueio: pedir 2ª via direto na operadora do cartão; o saldo é transferido em até 5 dias úteis.</li>
+      </ul>`,
+    acoes:[ {rot:"Relatar recarga não creditada", tipo:"protocolo", assunto:"Recarga de VR/VA não creditada", sla:3} ]
+  },
+  {
+    id:"vt", cat:"Benefícios", titulo:"Vale-transporte",
+    termos:["vt","vale transporte","transporte","onibus","ônibus","metro","metrô","bilhete","passagem"],
+    corpo: () => `
+      <h5>Vale-transporte</h5>
+      <ul>
+        <li>Desconto de até <strong>6% do salário base</strong>; se o custo real do trajeto for menor, desconta-se o menor valor.</li>
+        <li>Adesão, alteração de linha ou cancelamento devem entrar <strong>até o dia 15</strong> para valer no mês seguinte.</li>
+        <li>Quem usa carro próprio ou está em regime remoto integral pode cancelar a qualquer momento.</li>
+      </ul>`,
+    acoes:[ {rot:"Alterar ou cancelar VT", tipo:"protocolo", assunto:"Alteração de vale-transporte", sla:3} ]
+  },
+  {
+    id:"saude", cat:"Benefícios", titulo:"Plano de saúde e odontológico",
+    termos:["plano de saude","saúde","convenio","convênio","odonto","dentista","dependente","carencia","carência","coparticipacao","reembolso medico","unimed"],
+    prazo:"Inclusão de dependente em até 30 dias do evento",
+    corpo: () => `
+      <h5>Plano de saúde e odontológico</h5>
+      <ul>
+        <li>Adesão sem carência se feita <strong>nos primeiros 30 dias</strong> de admissão; fora desse prazo aplicam-se as carências contratuais.</li>
+        <li><strong>Dependentes elegíveis</strong> — cônjuge ou companheiro, filhos até 24 anos se universitários, e filhos com deficiência sem limite de idade.</li>
+        <li>Nascimento, casamento ou união estável abrem nova janela de <strong>30 dias</strong> para inclusão sem carência.</li>
+        <li>Coparticipação de 20% em consultas e exames simples, descontada na folha do mês seguinte ao uso.</li>
+        <li>Exclusão de dependente pode ser pedida a qualquer momento e vale a partir do mês seguinte.</li>
+      </ul>`,
+    acoes:[ {rot:"Incluir dependente", tipo:"protocolo", assunto:"Inclusão de dependente no plano de saúde", sla:3},
+            {rot:"Excluir dependente", tipo:"protocolo", assunto:"Exclusão de dependente do plano", sla:3} ]
+  },
+  {
+    id:"reembolso", cat:"Benefícios", titulo:"Reembolso de despesas",
+    termos:["reembolso","despesa","nota fiscal","prestacao de contas","prestação","viagem","diaria","diária","km"],
+    prazo:"Lançar até o dia 10",
+    corpo: () => `
+      <h5>Reembolso de despesas</h5>
+      <ul>
+        <li>Lance a prestação de contas <strong>até o dia 10</strong> para receber junto à folha do mesmo mês.</li>
+        <li>Nota fiscal em nome da empresa, com CNPJ, e aprovação do gestor imediato.</li>
+        <li>Quilometragem em veículo próprio é reembolsada a <strong>R$ 1,45/km</strong> mediante relatório de trajeto.</li>
+        <li>Despesas com mais de 60 dias da data de emissão não são aceitas.</li>
+      </ul>`,
+    acoes:[ {rot:"Abrir prestação de contas", tipo:"protocolo", assunto:"Prestação de contas / reembolso", sla:5} ]
+  },
+  {
+    id:"admissao", cat:"Vínculo", titulo:"Admissão e documentos",
+    termos:["admissao","admissão","contratacao","contratação","novo colaborador","documentos","exame admissional","aso","experiencia","experiência","carteira"],
+    corpo: () => `
+      <h5>Admissão</h5>
+      <ul>
+        <li>Documentos: CPF, RG, comprovante de residência, título de eleitor, PIS/NIS, certidão de nascimento ou casamento, CPF e certidão dos dependentes, comprovante de escolaridade e dados bancários.</li>
+        <li><strong>Exame admissional</strong> obrigatório antes do primeiro dia; o ASO é anexado ao prontuário pelo SESMT.</li>
+        <li>Registro na CTPS Digital em até <strong>5 dias úteis</strong> — não é preciso entregar carteira física.</li>
+        <li>Contrato de experiência de <strong>45 + 45 dias</strong>, com avaliação do gestor ao fim de cada etapa.</li>
+      </ul>`,
+    acoes:[ {rot:"Enviar documentação pendente", tipo:"protocolo", assunto:"Envio de documentação admissional", sla:2} ]
+  },
+  {
+    id:"rescisao", cat:"Vínculo", titulo:"Desligamento e rescisão",
+    termos:["rescisao","rescisão","demissao","demissão","desligamento","pedir demissao","aviso previo","aviso prévio","acerto","seguro desemprego","homologacao","multa"],
+    prazo:"Pagamento em até 10 dias do desligamento",
+    corpo: () => `
+      <h5>Desligamento</h5>
+      <ul>
+        <li><strong>Aviso prévio</strong> — 30 dias, mais 3 dias por ano completo de casa, limitado a 90 dias. Pode ser trabalhado ou indenizado.</li>
+        <li>O acerto rescisório é pago em <strong>até 10 dias corridos</strong> do término do contrato, sob pena de multa de um salário.</li>
+        <li>Sem justa causa: saque integral do FGTS, multa de <strong>40%</strong> e habilitação ao seguro-desemprego.</li>
+        <li>Acordo entre as partes (art. 484-A): metade do aviso e da multa, saque de 80% do FGTS e <strong>sem</strong> seguro-desemprego.</li>
+        <li>Plano de saúde é mantido por 30 dias após o desligamento; a manutenção pelo art. 30/31 da Lei 9.656 deve ser optada nesse prazo.</li>
+      </ul>
+      <div class="nota"><span>⚠</span><span><b>Exame demissional</b> é obrigatório e precisa ser feito antes do acerto. O DP agenda junto com a homologação.</span></div>`,
+    acoes:[ {rot:"Simular valores da rescisão", tipo:"protocolo", assunto:"Simulação de rescisão contratual", sla:3},
+            {rot:"Comunicar pedido de demissão", tipo:"protocolo", assunto:"Pedido de demissão", sla:1} ]
+  },
+  {
+    id:"dados", cat:"Vínculo", titulo:"Dados cadastrais e conta salário",
+    termos:["endereco","endereço","cadastro","conta","banco","pix","alterar dados","estado civil","nome social","telefone","email"],
+    corpo: () => `
+      <h5>Alteração de dados cadastrais</h5>
+      <ul>
+        <li>Endereço, telefone e e-mail podem ser alterados direto no portal do colaborador, com efeito imediato.</li>
+        <li><strong>Conta salário</strong> — alteração aceita até o dia <strong>15</strong> para valer no pagamento do mês; a conta precisa ser de titularidade própria.</li>
+        <li>Mudança de estado civil ou de nome exige documento comprobatório para atualização no eSocial.</li>
+        <li><strong>Nome social</strong> é registrado em todos os sistemas internos e crachá mediante simples solicitação, sem necessidade de documento.</li>
+      </ul>`,
+    acoes:[ {rot:"Alterar conta salário", tipo:"protocolo", assunto:"Alteração de conta salário", sla:2},
+            {rot:"Registrar nome social", tipo:"protocolo", assunto:"Registro de nome social", sla:2} ]
+  },
+  {
+    id:"hibrido", cat:"Jornada e ponto", titulo:"Trabalho híbrido e remoto",
+    termos:["home office","hibrido","híbrido","remoto","teletrabalho","ajuda de custo","escala","presencial"],
+    corpo: () => `
+      <h5>Trabalho híbrido</h5>
+      <ul>
+        <li>Escala padrão de <strong>3 dias presenciais</strong> e 2 remotos, definida por área junto ao gestor.</li>
+        <li>Ajuda de custo de <strong>R$ 120,00</strong> por mês para internet e energia, paga em folha a quem tem 2 ou mais dias remotos.</li>
+        <li>Regime remoto integral exige aditivo contratual e aprovação da diretoria da área.</li>
+        <li>Nos dias remotos o registro de ponto continua obrigatório, pelo aplicativo.</li>
+      </ul>`,
+    acoes:[ {rot:"Solicitar mudança de escala", tipo:"protocolo", assunto:"Alteração de escala híbrida", sla:5} ]
+  },
+  {
+    id:"declaracoes", cat:"Vínculo", titulo:"Declarações e comprovantes",
+    termos:["declaracao","declaração","comprovante","carta","vinculo","vínculo","renda","financiamento","visto","emprego"],
+    prazo:"Emissão em até 2 dias úteis",
+    corpo: c => `
+      <h5>Declarações</h5>
+      <p>O DP emite para ${c.nome.split(" ")[0]}:</p>
+      <ul>
+        <li>Declaração de vínculo empregatício, com ou sem valor de remuneração.</li>
+        <li>Comprovante de renda para financiamento, locação ou visto — em português ou inglês.</li>
+        <li>Declaração de tempo de serviço e de horário de trabalho.</li>
+      </ul>
+      <p>Emissão em <strong>até 2 dias úteis</strong>, assinada digitalmente e enviada ao e-mail corporativo.</p>`,
+    acoes:[ {rot:"Pedir declaração", tipo:"protocolo", assunto:"Emissão de declaração", sla:2} ]
+  },
+  {
+    id:"humano", cat:null, titulo:"Falar com o DP",
+    termos:["atendente","humano","pessoa","falar com alguem","alguém","analista","ramal","nao entendi","não resolveu","whatsapp","whats","zap","telefone","contato"],
+    corpo: () => `
+      <h5>Atendimento com a analista</h5>
+      <p>Quem cuida do seu atendimento é <strong>${ANALISTA.nome}</strong>, ${ANALISTA.cargo.toLowerCase()}. Você pode falar direto com ela:</p>
+      <ul>
+        <li><strong>WhatsApp</strong> — ${ANALISTA.exibicao}, das 08h às 18h. É o canal mais rápido.</li>
+        <li><strong>Presencial</strong> — Bloco B, 2º andar, das 09h às 17h, sem agendamento.</li>
+        <li><strong>Ramal</strong> — ${ANALISTA.ramal} ou 4121.</li>
+        <li><strong>E-mail</strong> — dp@empresa.com.br, resposta em até 1 dia útil.</li>
+        <li><strong>Urgências</strong> de afastamento ou óbito — ramal 4199, 24h.</li>
+      </ul>
+      <p>Se abrir o WhatsApp por aqui, a mensagem já vai com seu nome e matrícula preenchidos.</p>`,
+    acoes:[ {rot:"Falar no WhatsApp", tipo:"whatsapp"},
+            {rot:"Solicitar retorno por e-mail", tipo:"protocolo", assunto:"Retorno de analista do DP", sla:1} ]
+  }
+];
+
+/* ============ Utilitários ============ */
+const $ = s => document.querySelector(s);
+const SEM_ACENTO = new RegExp("[\\u0300-\\u036f]", "g");
+const norm = s => s.toLowerCase().normalize("NFD").replace(SEM_ACENTO, "").replace(/[^a-z0-9\s]/g, " ");
+
+function encontrar(texto){
+  const t = norm(texto);
+  const palavras = t.split(/\s+/).filter(p => p.length > 2);
+  let melhor = null, melhorNota = 0;
+  for(const item of BASE){
+    let nota = 0;
+    for(const termo of item.termos){
+      const tn = norm(termo);
+      if(t.includes(tn)) nota += tn.includes(" ") ? 6 : 4;
+      else if(palavras.some(p => tn.startsWith(p) && p.length > 3)) nota += 2;
+    }
+    if(norm(item.titulo).split(/\s+/).some(p => p.length > 3 && t.includes(p))) nota += 3;
+    if(nota > melhorNota){ melhorNota = nota; melhor = item; }
+  }
+  return melhorNota >= 4 ? melhor : null;
+}
+
+function porId(id){ return BASE.find(b => b.id === id); }
+
+/* ============ Renderização da conversa ============ */
+const fluxo = $("#fluxo");
+
+function rolar(){ fluxo.scrollTop = fluxo.scrollHeight; }
+
+function balaoEu(texto){
+  const el = document.createElement("div");
+  el.className = "msg msg-eu";
+  el.innerHTML = `<div class="msg-avatar">${iniciais(atual.nome)}</div><div class="balao"></div>`;
+  el.querySelector(".balao").textContent = texto;
+  fluxo.appendChild(el);
+  rolar();
+}
+
+function balaoBot(html){
+  const el = document.createElement("div");
+  el.className = "msg msg-bot";
+  el.innerHTML = `<div class="msg-avatar">DP</div><div class="balao">${html}</div>`;
+  fluxo.appendChild(el);
+  ligarAcoes(el);
+  rolar();
+  return el;
+}
+
+function digitando(){
+  const el = document.createElement("div");
+  el.className = "msg msg-bot";
+  el.innerHTML = `<div class="msg-avatar">DP</div><div class="balao"><div class="digitando"><i></i><i></i><i></i></div></div>`;
+  fluxo.appendChild(el);
+  rolar();
+  return el;
+}
+
+function iniciais(nome){
+  const p = nome.trim().split(/\s+/);
+  return (p[0][0] + (p[p.length-1][0] || "")).toUpperCase();
+}
+
+function montarResposta(item){
+  let html = "";
+  if(item.prazo) html += `<span class="prazo">⏱ ${item.prazo}</span>`;
+  html += item.corpo(atual);
+  if(item.acoes && item.acoes.length){
+    html += `<div class="acoes">` + item.acoes.map((a,i) => {
+      if(a.tipo === "whatsapp"){
+        return `<a class="acao" href="${linkWhatsApp(item.titulo)}" target="_blank" rel="noopener noreferrer">${ICONE_ZAP}${a.rot}</a>`;
+      }
+      return `<button class="acao ${a.tipo === "protocolo" && i === 0 ? "acao-forte" : ""}" data-tipo="${a.tipo}" data-assunto="${a.assunto || ""}" data-sla="${a.sla || 2}" data-destino="${a.destino || ""}">${a.rot}</button>`;
+    }).join("") + `</div>`;
+  }
+  return html;
+}
+
+function ligarAcoes(escopo){
+  escopo.querySelectorAll("button.acao").forEach(btn => {
+    btn.addEventListener("click", () => {
+      escopo.querySelectorAll("button.acao").forEach(b => b.disabled = true);
+      if(btn.dataset.tipo === "protocolo"){
+        balaoEu(btn.textContent);
+        responderProtocolo(btn.dataset.assunto, parseInt(btn.dataset.sla,10));
+      }else{
+        balaoEu(btn.textContent);
+        responderItem(porId(btn.dataset.destino));
+      }
+    });
+  });
+}
+
+/* ============ Protocolos ============ */
+let seq = 4817;
+const abertos = [];
+
+function diaUtilFuturo(dias){
+  const d = new Date(2026, 7, 14); /* data fixa da sessão de demonstração */
+  let restantes = dias;
+  while(restantes > 0){
+    d.setDate(d.getDate() + 1);
+    if(d.getDay() !== 0 && d.getDay() !== 6) restantes--;
+  }
+  return d.toLocaleDateString("pt-BR");
+}
+
+function responderProtocolo(assunto, sla){
+  const t = digitando();
+  setTimeout(() => {
+    t.remove();
+    seq++;
+    const num = `DP-2026-${String(seq).padStart(4,"0")}`;
+    const prazo = diaUtilFuturo(sla);
+    balaoBot(`
+      <h5>Solicitação registrada</h5>
+      <p>Encaminhei para a equipe do DP responsável por <strong>${assunto.toLowerCase()}</strong>. Você recebe as atualizações no e-mail corporativo.</p>
+      <div class="protocolo">
+        <div class="protocolo-num">${num}</div>
+        <dl class="protocolo-linhas">
+          <dt>Assunto</dt><dd>${assunto}</dd>
+          <dt>Solicitante</dt><dd>${atual.nome} &middot; Mat. ${atual.id}</dd>
+          <dt>Prazo de resposta</dt><dd>${prazo} (${sla} ${sla === 1 ? "dia útil" : "dias úteis"})</dd>
+          <dt>Situação</dt><dd>Em análise</dd>
+        </dl>
+      </div>
+      <p style="margin-top:10px">Posso ajudar com mais alguma coisa?</p>
+    `);
+    abertos.unshift({ num, assunto, prazo });
+    pintarChamados();
+    $("#ind-chamados").textContent = 34 + abertos.length;
+  }, 620);
+}
+
+function pintarChamados(){
+  const alvo = $("#chamados");
+  if(!abertos.length){
+    alvo.innerHTML = `<div class="vazio">Nenhum protocolo aberto. Solicitações registradas aqui aparecem com número e prazo.</div>`;
+    return;
+  }
+  alvo.innerHTML = abertos.map(c => `
+    <div class="chamado">
+      <div class="chamado-topo">
+        <span class="chamado-num">${c.num}</span>
+        <span class="pill p-aberto">Em análise</span>
+      </div>
+      <div class="chamado-tit">${c.assunto}</div>
+      <div class="chamado-sla">Resposta até ${c.prazo}</div>
+    </div>`).join("");
+}
+
+/* ============ Fluxo de resposta ============ */
+function responderItem(item, textoOriginal){
+  const t = digitando();
+  setTimeout(() => {
+    t.remove();
+    if(item){
+      ultimoAssunto = item.titulo;
+      balaoBot(montarResposta(item));
+    }else{
+      ultimoAssunto = null;
+      balaoBot(`
+        <h5>Não encontrei esse assunto</h5>
+        <p>Não consegui identificar sua dúvida na base do DP. Tente descrever com outras palavras, ou escolha um dos assuntos na lista à esquerda.</p>
+        <p>Se for algo específico do seu caso, ${ANALISTA.nome.split(" ")[0]} resolve direto no WhatsApp — ou registro um chamado para retorno por e-mail.</p>
+        <div class="acoes">
+          <a class="acao" href="${linkWhatsApp(textoOriginal || null)}" target="_blank" rel="noopener noreferrer">${ICONE_ZAP}Falar no WhatsApp</a>
+          <button class="acao" data-tipo="protocolo" data-assunto="Dúvida geral encaminhada ao DP" data-sla="1">Abrir chamado</button>
+        </div>`);
+    }
+  }, 560);
+}
+
+function enviar(texto){
+  const t = texto.trim();
+  if(!t) return;
+  balaoEu(t);
+  responderItem(encontrar(t), t);
+}
+
+/* ============ Trilha de assuntos ============ */
+function montarAssuntos(){
+  const cats = {};
+  BASE.filter(b => b.cat).forEach(b => { (cats[b.cat] = cats[b.cat] || []).push(b); });
+  $("#lista-assuntos").innerHTML = Object.entries(cats).map(([cat, itens]) => `
+    <div class="categoria">
+      <h4>${cat}</h4>
+      <div class="assuntos">
+        ${itens.map(i => `<button class="assunto" data-id="${i.id}">${i.titulo}</button>`).join("")}
+      </div>
+    </div>`).join("");
+  $("#lista-assuntos").querySelectorAll(".assunto").forEach(b => {
+    b.addEventListener("click", () => {
+      const item = porId(b.dataset.id);
+      balaoEu(item.titulo);
+      responderItem(item);
+    });
+  });
+}
+
+/* ============ Sugestões ============ */
+const SUGESTOES = ["Quantos dias de férias eu tenho?", "Quando sai o holerite?", "Como envio um atestado?", "Incluir dependente no plano", "Preciso de uma declaração de vínculo"];
+function montarSugestoes(){
+  $("#sugestoes").innerHTML = SUGESTOES.map(s => `<button class="sug" type="button">${s}</button>`).join("");
+  $("#sugestoes").querySelectorAll(".sug").forEach(b => {
+    b.addEventListener("click", () => enviar(b.textContent));
+  });
+}
+
+/* ============ Barras do painel ============ */
+const RANKING = [
+  { nome:"Férias e afastamentos", qtd: 128 },
+  { nome:"Holerite e folha",      qtd: 94  },
+  { nome:"Plano de saúde",        qtd: 61  },
+  { nome:"Ponto e banco de horas",qtd: 47  },
+  { nome:"Declarações",           qtd: 29  }
+];
+function montarBarras(){
+  const max = Math.max(...RANKING.map(r => r.qtd));
+  $("#barras").innerHTML = RANKING.map(r => `
+    <div class="barra-item">
+      <span class="barra-nome">${r.nome}</span>
+      <span class="barra-qtd">${r.qtd}</span>
+      <div class="barra-trilho"><div class="barra-fill" style="width:${Math.round(r.qtd / max * 100)}%"></div></div>
+    </div>`).join("");
+}
+
+/* ============ Colaborador ============ */
+function montarColabs(){
+  const sel = $("#troca-colab");
+  sel.innerHTML = COLABS.map(c => `<option value="${c.id}">${c.nome} — ${c.area}</option>`).join("");
+  sel.addEventListener("change", () => {
+    atual = COLABS.find(c => c.id === sel.value);
+    pintarColab();
+    balaoBot(`<p>Contexto trocado para <strong>${atual.nome}</strong>, matrícula <code>${atual.id}</code>, ${atual.area}. As respostas de saldo e prazos passam a considerar esse cadastro.</p>`);
+  });
+  pintarColab();
+}
+function pintarColab(){
+  $("#avatar").textContent = iniciais(atual.nome);
+  $("#colab-nome").textContent = atual.nome;
+  $("#colab-meta").textContent = `Mat. ${atual.id} · ${atual.area}`;
+  $("#s-ferias").textContent = atual.ferias;
+  $("#s-banco").textContent = atual.banco;
+}
+
+/* ============ Busca do topo ============ */
+$("#busca").addEventListener("keydown", e => {
+  if(e.key === "Enter" && e.target.value.trim()){
+    enviar(e.target.value);
+    e.target.value = "";
+  }
+});
+
+/* ============ Campo de entrada ============ */
+const entrada = $("#entrada");
+const btnEnviar = $("#enviar");
+
+entrada.addEventListener("input", () => {
+  btnEnviar.disabled = !entrada.value.trim();
+  entrada.style.height = "auto";
+  entrada.style.height = Math.min(entrada.scrollHeight, 132) + "px";
+});
+entrada.addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    $("#form").requestSubmit();
+  }
+});
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = entrada.value;
+  entrada.value = "";
+  entrada.style.height = "auto";
+  btnEnviar.disabled = true;
+  enviar(v);
+});
+
+/* ============ Tema ============ */
+$("#btn-tema").addEventListener("click", () => {
+  const raiz = document.documentElement;
+  const escuroAgora = raiz.getAttribute("data-theme")
+    ? raiz.getAttribute("data-theme") === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.setAttribute("data-theme", escuroAgora ? "light" : "dark");
+});
+
+/* ============ Abertura ============ */
+function montarAnalista(){
+  $("#zap-avatar").textContent = iniciais(ANALISTA.nome);
+  $("#zap-nome").textContent   = ANALISTA.nome;
+  $("#zap-cargo").textContent  = `${ANALISTA.cargo} · ramal ${ANALISTA.ramal}`;
+  $("#zap-obs").textContent    = ANALISTA.horario;
+  const num = $("#zap-numero");
+  if(num) num.textContent = ANALISTA.exibicao;
+
+  const btn = $("#zap-btn");
+  btn.href = linkWhatsApp(null);
+  /* atualiza no momento do clique, para levar o assunto e o colaborador correntes */
+  btn.addEventListener("click", () => { btn.href = linkWhatsApp(ultimoAssunto); });
+}
+
+montarAssuntos();
+montarSugestoes();
+montarBarras();
+montarColabs();
+montarAnalista();
+
+balaoBot(`
+  <h5>Olá, ${atual.nome.split(" ")[0]}. Aqui é o Balcão do DP.</h5>
+  <p>Respondo dúvidas sobre <strong>férias, folha de pagamento, ponto, benefícios, afastamentos e vínculo</strong> — e, quando o caso precisa de análise, abro o protocolo e acompanho o prazo com você.</p>
+  <p>Descreva sua situação com suas palavras ou escolha um assunto na lista ao lado.</p>
+`);
+</script>
+
+</body>
+</html>
